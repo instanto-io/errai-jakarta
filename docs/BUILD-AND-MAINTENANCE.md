@@ -1,145 +1,150 @@
-# Building and maintaining the fork
+# Building and maintaining Errai Jakarta
 
-## How artifacts are made
+## Building
 
-The build is a source-based port, not a bytecode transformer or a complete copy
-of the upstream reactor. Each module's POM defines its inputs and overrides.
-
-1. Maven builds the Jakarta GWT bridges and orders the Errai modules by their
-   dependencies. Upstream sources are pinned by commit (`945bbbe5`, which
-   matches 5.0.0.Final in the modules built here) and SHA-256 in
-   `build-tools/upstream.properties`.
-2. Each default-reactor Errai module prepares its Java sources and resources from
-   the verified GitHub source archive in `target/generated-sources/upstream`.
-   Old generated files are removed first and checked-in overrides take precedence.
-   Preparation fails on a bad checksum or missing module.
-3. The namespace translator changes the applicable Java EE references from
-   `javax.*` to `jakarta.*`. Java compiler namespaces and intentional `compat/javax`
-   shims are excluded. Original legal texts and leading source headers are preserved.
-4. Module-specific build steps apply maintained source overrides and remove
-   generated files that would duplicate checked-in replacements. A Java build
-   helper also applies the targeted code-generation patch. Translation alone does
-   not reproduce the port.
-5. The compiler builds the generated and checked-in sources together. Modules
-   with locally maintained sources, including the API bridges, compile those
-   directly instead of unpacking upstream sources.
-6. Maven packages binaries, Java sources and GWT module resources. GWT consumers
-   need Java source resources as well as compiled classes. Original licenses and
-   notices are included in binary and source JARs without resource filtering.
-7. CI runs the available JVM tests and the notice-preservation checks. Version
-   tags publish releases to the public repository at
-   `https://releases.instanto.io/`.
-
-The module POM is authoritative about ordering and exceptions. Some translation
-steps also visit checked-in directories, so inspect `git diff` after a build.
-Do not edit `target/generated-sources`: a clean build replaces it.
+You need JDK 21 and Maven 3.9 or newer. From the repository root:
 
 ```sh
-mvn -B clean verify
+mvn -B verify
 java build-tools/VerifyNotices.java
 ```
 
-The default build does not run every upstream browser or server integration test.
-It runs the JVM tests, including [server authorization tests](SERVER-SECURITY.md)
-in an embedded Weld 5.1.7.Final container. These exercise CDI interception but not a live WildFly
-deployment or an authenticated Errai RPC request.
+The first command builds every module and runs the tests. The second checks
+the licence and notice files in the JARs it produced. Add `-Pwith-demos` to
+build the demo applications as well.
 
-## Moving forward
+The build needs network access the first time, to download the upstream Errai
+sources. It keeps them in `target/upstream-cache` afterwards.
 
-Prefer incorporating upstream fixes over growing a permanent set of overrides.
-[Differences from upstream 5.0.0.Final](UPSTREAM-5.0.0-FINAL.md) lists the
-overrides this build keeps and why.
+## What the build does
 
-For each update:
+This repository does not contain a full copy of Errai. Each module starts from
+upstream's source and changes only what it has to:
 
-1. Pin and review the upstream source changes, including original notices.
-2. Compare every affected local override with its upstream equivalent. Retire an
-   override only when upstream supplies the same required behaviour.
-3. Review dependencies and scopes as well as source imports. A namespace match
-   does not establish API or runtime compatibility.
-4. Run a clean reactor build, notice checks and the vulnerability audit.
-5. Compile a consuming GWT application and test its client/server behaviour on
-   the supported WildFly version before publishing it as a tested update.
-6. Record the changed baseline, removed patches, dependency updates and test results.
+1. **Download upstream.** The build downloads upstream Errai's source archive
+   for one fixed commit and checks it against a SHA-256 checksum. Both are
+   recorded in [`build-tools/upstream.properties`](../build-tools/upstream.properties),
+   together with the upstream directory each of our modules comes from.
+2. **Extract each module.** The module's upstream sources are extracted to
+   `target/generated-sources/upstream`. That directory is rebuilt on every
+   run, so never edit it.
+3. **Rename `javax` to `jakarta`.** Java EE package names are changed to their
+   Jakarta names. JDK packages that still start with `javax` (such as
+   `javax.annotation.processing`) and legal headers are left alone.
+4. **Use our versions where we have them.** A file under a module's
+   `src/main/java` or `src/main/resources` replaces the upstream file with the
+   same path. Where a replacement needs it, the module POM deletes the upstream
+   copy, and one code-generation class is patched in place.
+5. **Compile, test and package.** Each module is compiled, tested and packaged
+   as a JAR and a sources JAR. GWT applications need both: the compiler reads
+   the Java sources.
+6. **Check the result.** The Errai UI module checks that its JARs contain the
+   browser DOM sources GWT needs, and `VerifyNotices` checks the licence and
+   notice files in every JAR.
 
-Dependency families to watch include the upstream Errai source/runtime artifacts;
-GWT and its compiler-facing APIs; Jakarta CDI, Inject, Annotation, Servlet and REST
-APIs; WildFly/Weld and persistence integration; and shared libraries such as
-Jackson, Guava, validation and logging. Maven plugins and the JDK are also build
-inputs. Keep fork module versions aligned, but do not blanket-bump upstream
-artifacts or server-provided Jakarta APIs to the fork's version.
+[Differences from upstream 5.0.0.Final](UPSTREAM-5.0.0-FINAL.md) lists what
+our versions change and why. [Maintaining the Jakarta sources](../errai-jakarta/README.md)
+covers working on a module.
 
-## Vulnerability reports
+## The build tools
 
-OWASP Dependency-Check is retained as an opt-in `dependency-audit` profile, rather
-than delaying every normal build with an NVD update. GitHub runs it every Monday
-at 04:23 UTC and on demand through the **Dependency Audit** workflow.
+The tools in `build-tools/` are single Java files. Maven runs most of them for
+you; you can also run any of them with `java build-tools/<Tool>.java`, and
+`--self-test` runs a tool's own tests.
 
-To run locally, first install this reactor's artifacts so the aggregate scan can
-resolve its sibling modules, then run the audit:
+| Tool | What it does | When it runs |
+| --- | --- | --- |
+| `PrepareUpstreamSources` | Downloads and checks the pinned upstream archive, then extracts one module's sources, skipping files we replace (steps 1, 2 and 4) | Every module, before compiling |
+| `JakartaSourceTranslator` | Renames Java EE `javax` packages to `jakarta` (step 3) | Every module, before compiling |
+| `PatchCodegenClassChangeUtil` | Makes `ClassChangeUtil` try the application server's class loader before scanning files, so generated classes load on WildFly | `errai-codegen-jakarta`, before compiling |
+| `VerifyGwtDomSources` | Checks that the Errai UI JARs contain the DOM sources GWT needs; see [GWT DOM sources](GWT-DOM-SOURCES.md) | `errai-ui-jakarta`, after packaging |
+| `VerifyNotices` | Checks that every JAR carries `LICENSE`, `NOTICE` and the third-party licence texts byte for byte, and that protected notices and source headers have not changed | By hand after `mvn verify`, and in CI before publishing |
+| `VerifyRuntimePackaging` | Fails if an application WAR contains the GWT compiler (`gwt-dev`); see [checking an application WAR](#checking-an-application-war) | Self-test in CI; on your own WAR by hand |
+| `ReportUpstreamStatus` | Reports whether upstream `main` has moved on from our pinned commit, with a link to the changes | By hand; writes `target/upstream-status/upstream-status.md` |
+
+`ReportUpstreamStatus` also compares upstream's `5.0.0-SNAPSHOT` with the
+marker in `build-tools/upstream-snapshot.properties`. Upstream has since
+released 5.0.0.Final and moved to `5.1.0-SNAPSHOT`, so that second check is out
+of date; the source check is the useful one.
+
+## Updating to a newer upstream
+
+1. Run `java build-tools/ReportUpstreamStatus.java .` and read the linked
+   upstream changes.
+2. Set the new `commit` and `sha256` in `build-tools/upstream.properties`.
+3. For every file we replace, compare our version with upstream's new one. Drop
+   ours only when upstream now does the same thing; keep the tests that prove it.
+4. Review dependency versions and scopes as well as sources. Matching package
+   names do not mean the APIs or runtime behaviour match.
+5. Run a clean build, the notice checks and the vulnerability audit.
+6. Build a GWT application against the result and test it on WildFly before
+   releasing.
+7. Update [Differences from upstream 5.0.0.Final](UPSTREAM-5.0.0-FINAL.md).
+
+Keep all of this repository's modules on one version. Do not move upstream
+artifacts, or Jakarta APIs the server provides, to our version number.
+
+## What the tests cover
+
+`mvn verify` runs the JVM tests, including the
+[server authorization tests](SERVER-SECURITY.md) in an embedded Weld 5.1.7.Final
+container and the message bus buffer tests. It does not run upstream's GWT
+browser tests or deploy to an application server.
+
+## Checking dependencies for vulnerabilities
+
+OWASP Dependency-Check runs in the **Dependency Audit** workflow every Monday at
+04:23 UTC, and on demand. It produces two reports:
+
+- **Runtime:** compile and runtime dependencies, which is what ships with an
+  application.
+- **Full build:** also includes `provided` dependencies, which matter because
+  this build compiles against them.
+
+Either report fails on a finding with a CVSS score of 7 or more. The workflow
+keeps both reports, as HTML and JSON, under the run's **Artifacts** for 90 days,
+including when the audit fails.
+
+To run the audit locally, install the modules first so the scan can find them:
 
 ```sh
 mvn -B -DskipTests install
-# Full build-dependency report (includes provided dependencies)
-mvn -B -Pdependency-audit -DskipTests verify
-# Runtime-scoped report (excludes provided and test dependencies)
-mvn -B -Pdependency-audit,runtime-audit -DskipTests verify
+mvn -B -Pdependency-audit,runtime-audit -DskipTests verify   # runtime report
+mvn -B -Pdependency-audit -DskipTests verify                 # full build report
 ```
 
-Supply the NVD API key through the `nvdApiKey` property in a private, active Maven
-settings profile, or through `NVD_API_KEY` in the environment. The GitHub
-workflow reads an optional `NVD_API_KEY` secret. Do not put the key in a POM or
-command-line argument.
-Without a key, public NVD requests are slower and can encounter rate limits.
+The reports are written to `target/dependency-check-runtime/` and
+`target/dependency-check/`. An NVD API key makes the scan faster and avoids rate
+limits: set `NVD_API_KEY` in the environment, or the `nvdApiKey` property in a
+private Maven settings profile. Never put the key in a POM. The workflow reads
+an optional `NVD_API_KEY` secret.
 
-Reports are written to:
+Test and Maven plugin dependencies are not scanned. NVD and RetireJS analysis
+are on; OSS Index is off because it needs its own credentials. No suppression
+file is used. Before fixing a finding, check how the dependency is reached and
+whether the affected code ships. Suppress only a proven false positive, with the
+evidence and an expiry date. A passing build is not a vulnerability clearance.
+[Runtime security](RUNTIME-SECURITY.md) explains what the runtime report does and
+does not cover.
 
-- `target/dependency-check/dependency-check-report.html`
-- `target/dependency-check/dependency-check-report.json`
-- `target/dependency-check-runtime/dependency-check-report.html`
-- `target/dependency-check-runtime/dependency-check-report.json`
+## Checking an application WAR
 
-The workflow runs both scopes as separate jobs and uploads their reports under
-its **Artifacts** section, including when the
-CVSS threshold fails, and retains them for 90 days. Reports stay with the repository's workflow runs; they are not published to a public website or Maven.
-A failed scan without reports is a scanner/feed failure, not a clean result.
-
-The full build-dependency scan includes compile, runtime and provided dependencies: provided APIs and
-upstream libraries matter to this source-based build even when the final server
-supplies them. Test-only dependencies and Maven plugin dependencies are not part
-of this report. NVD and RetireJS analysis remain enabled; OSS Index is disabled
-because it needs separate credentials. No suppression file is used.
-
-Findings at CVSS 7 or above fail the audit. Review the actual dependency path and
-whether the affected code is shipped or reached before choosing a fix. Suppress
-only demonstrated false positives, with evidence and an expiry. Keep the report
-and scan date with the review; a successful build is not a vulnerability clearance.
-
-## Deployment packaging
-
-`gwt-dev` is compiler tooling and must not enter a deployed WAR. Check the actual
-archive after packaging and before deployment, rather than relying on Maven
-scopes alone:
+`gwt-dev` is the GWT compiler. It is needed to build an application but must
+not be deployed with it. To check a finished WAR:
 
 ```sh
 java build-tools/VerifyRuntimePackaging.java /absolute/path/application.war
 ```
 
-Alternatively, from this repository:
+or, from this repository:
 
 ```sh
 mvn -B -N -Pruntime-packaging-check \
   -Druntime.war=/absolute/path/application.war verify
 ```
 
-The check rejects named development JARs, renamed JARs identified by Maven
-metadata or compiler classes, and nested or unpacked compiler classes. It fails
-if the requested WAR is missing. This is a packaging guard, not a vulnerability
-scanner or a guarantee against arbitrary obfuscation.
-
-This reactor produces libraries, not an application WAR. Its normal CI runs the
-guard's self-tests; consuming applications must invoke the guard on their own
-WAR before deployment. The profile is opt-in and requires an explicit WAR path.
-
-See [runtime security scope](RUNTIME-SECURITY.md) for what the two dependency
-reports establish and what still needs checking on a deployed application.
+The check rejects `gwt-dev` JARs, renamed copies recognised by their Maven
+metadata or compiler classes, and compiler classes nested in other JARs or
+unpacked into the WAR. It fails if the WAR does not exist. It is a packaging
+check, not a vulnerability scan. Run it in your own deployment pipeline on the
+WAR you actually deploy.

@@ -39,7 +39,7 @@ The [packaging guard](../build-tools/VerifyRuntimePackaging.java) inspects an
 explicit finished WAR, including nested JARs and unpacked compiler classes.
 Its CI self-tests cover clean packaging and named, renamed, shaded-prefix,
 metadata-only, nested and unpacked development artifacts, plus invalid input.
-See the [build guide](BUILD-AND-MAINTENANCE.md#deployment-packaging) for commands.
+See the [build guide](BUILD-AND-MAINTENANCE.md#checking-an-application-war) for commands.
 
 Passing that guard establishes that its `gwt-dev` markers were absent. It does
 not identify every build-only transitive library or replace an application
