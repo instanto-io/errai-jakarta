@@ -1,0 +1,12 @@
+3f20b85e62e3ed5c2ebdcbd39b439291226171ea821872bb31f5a33156dead4c  errai-jakarta/errai-cdi-client-jakarta/src/main/java/org/jboss/errai/enterprise/client/cdi/EventProvider.java
+3f20b85e62e3ed5c2ebdcbd39b439291226171ea821872bb31f5a33156dead4c  errai-jakarta/errai-cdi-client-jakarta/src/main/java/org/jboss/errai/enterprise/client/cdi/InstanceProvider.java
+3f20b85e62e3ed5c2ebdcbd39b439291226171ea821872bb31f5a33156dead4c  errai-jakarta/errai-cdi-server-jakarta/src/main/java/org/jboss/errai/cdi/server/SenderBean.java
+dba8a633bfdb65219435d4fbd9744c1ebf9ab7c1a79a11ab6c783ed2932dd597  errai-jakarta/errai-cdi-server-jakarta/src/main/java/org/jboss/errai/cdi/server/MessageBusBean.java
+dba8a633bfdb65219435d4fbd9744c1ebf9ab7c1a79a11ab6c783ed2932dd597  errai-jakarta/errai-cdi-server-jakarta/src/main/java/org/jboss/errai/cdi/server/RequestDispatcherMetaData.java
+dba8a633bfdb65219435d4fbd9744c1ebf9ab7c1a79a11ab6c783ed2932dd597  errai-jakarta/errai-cdi-server-jakarta/src/main/java/org/jboss/errai/cdi/server/ErraiServiceBean.java
+2b747f1cb8b14290f24d7deabd95a69546f53641665b0616b8de6c096b64e5d0  errai-jakarta/errai-config-jakarta/src/main/java/org/jboss/errai/config/rebind/MetaClassBridgeUtil.java
+8224ef2f6219d3e3bf805148b8373a88ac23ff481bc3bf0249af884e0f044498  errai-jakarta/errai-security-client-jakarta/src/main/java/org/jboss/errai/security/client/local/interceptors/AuthenticationServiceInterceptor.java
+8224ef2f6219d3e3bf805148b8373a88ac23ff481bc3bf0249af884e0f044498  errai-jakarta/errai-security-client-jakarta/src/main/java/org/jboss/errai/security/client/local/style/RoleStyleBindingProvider.java
+8224ef2f6219d3e3bf805148b8373a88ac23ff481bc3bf0249af884e0f044498  errai-jakarta/errai-security-client-jakarta/src/main/java/org/jboss/errai/security/client/local/nav/SecurityContextHoldingSingleton.java
+8224ef2f6219d3e3bf805148b8373a88ac23ff481bc3bf0249af884e0f044498  errai-jakarta/errai-security-server-jakarta/src/main/java/org/jboss/errai/security/server/SecurityAnnotationExtension.java
+2b747f1cb8b14290f24d7deabd95a69546f53641665b0616b8de6c096b64e5d0  errai-jakarta/errai-security-server-jakarta/src/main/java/org/jboss/errai/security/shared/api/annotation/RestrictedAccess.java

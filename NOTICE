@@ -1,0 +1,12 @@
+Errai Jakarta
+
+Derived from JBoss Errai, Copyright Red Hat, Inc. and its contributors.
+This distribution contains Jakarta EE adaptations of Errai sources and GWT
+bridges for Jakarta APIs.
+
+Original source headers and bundled third-party notices are retained.
+See LICENSE and the notices alongside individual compatibility sources.
+
+Bundled third-party sources retain their own copyright and license terms.
+See META-INF/third-party-notices and META-INF/upstream-notices in the JARs,
+or licenses/NOTICE.md and the notices beside the sources in this repository.

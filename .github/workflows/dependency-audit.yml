@@ -1,0 +1,50 @@
+name: Dependency Audit
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 4 * * 1'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dependency-audit
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    name: ${{ matrix.scope }} dependency audit
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - scope: runtime
+            profiles: dependency-audit,runtime-audit
+            report_directory: dependency-check-runtime
+          - scope: full-build
+            profiles: dependency-audit
+            report_directory: dependency-check
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Build local reactor artifacts
+        run: mvn -B -ntp -DskipTests install
+      - name: Audit dependencies
+        run: mvn -B -ntp -P${{ matrix.profiles }} -DskipTests verify
+        env:
+          NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
+      - name: Upload vulnerability reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: errai-${{ matrix.scope }}-dependency-audit-${{ github.sha }}
+          path: target/${{ matrix.report_directory }}/dependency-check-report.*
+          if-no-files-found: warn
+          retention-days: 90

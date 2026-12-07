@@ -1,0 +1,86 @@
+/*
+ * Copyright (C) 2014 Red Hat, Inc. and/or its affiliates.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *       http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package org.jboss.errai.security.server;
+
+import java.util.Collection;
+import java.util.Set;
+
+import jakarta.enterprise.context.Dependent;
+import jakarta.annotation.Priority;
+import jakarta.inject.Inject;
+import jakarta.interceptor.AroundInvoke;
+import jakarta.interceptor.Interceptor;
+import jakarta.interceptor.InvocationContext;
+
+import org.jboss.errai.security.shared.api.Role;
+import org.jboss.errai.security.shared.api.annotation.RestrictedAccess;
+import org.jboss.errai.security.shared.api.identity.User;
+import org.jboss.errai.security.shared.exception.UnauthenticatedException;
+import org.jboss.errai.security.shared.exception.UnauthorizedException;
+import org.jboss.errai.security.shared.service.AuthenticationService;
+import org.jboss.errai.security.shared.spi.RequiredRolesExtractor;
+import org.jboss.errai.security.shared.util.AnnotationUtils;
+
+/**
+ * SecurityRoleInterceptor server side implementation of the
+ * SecurityRoleInterceptor does the same, but throws an exception instead of
+ * 'redirecting' the user.
+ */
+@RestrictedAccess
+@Interceptor
+@Dependent
+@Priority(Interceptor.Priority.APPLICATION)
+public class ServerSecurityRoleInterceptor {
+
+  private final AuthenticationService authenticationService;
+  private final RequiredRolesExtractor roleExtractor;
+
+  public ServerSecurityRoleInterceptor() {
+    authenticationService = null;
+    roleExtractor = null;
+    throw new IllegalStateException(
+            "This default no-arg constructor exists to ensure Java EE 6+ compliance and should never be called!");
+  }
+
+  @Inject
+  public ServerSecurityRoleInterceptor(final AuthenticationService authenticationService,
+          final RequiredRolesExtractor roleExtractor) {
+    this.authenticationService = authenticationService;
+    this.roleExtractor = roleExtractor;
+  }
+
+  @AroundInvoke
+  public Object aroundInvoke(InvocationContext context) throws Exception {
+    final User user = authenticationService.getUser();
+    if (user == null || User.ANONYMOUS.equals(user)) {
+      throw new UnauthenticatedException();
+    }
+    final Collection<RestrictedAccess> annotations = RestrictedAccessResolver.resolve(context.getTarget().getClass(),
+            context.getMethod());
+    if (annotations.isEmpty()) {
+      throw new IllegalStateException("Security interceptor invoked without a resolvable @RestrictedAccess policy: "
+              + context.getMethod());
+    }
+    final Set<Role> roles = AnnotationUtils.mergeRoles(roleExtractor, annotations);
+
+    if (!user.getRoles().containsAll(roles)) {
+      throw new UnauthorizedException();
+    }
+    return context.proceed();
+  }
+
+}

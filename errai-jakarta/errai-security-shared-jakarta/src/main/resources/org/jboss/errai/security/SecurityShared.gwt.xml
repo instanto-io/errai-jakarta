@@ -1,0 +1,6 @@
+<module>
+  <inherits name="org.jboss.errai.common.ErraiCommon" />
+  <inherits name="org.jboss.errai.bus.ErraiBus" />
+  <inherits name="org.jboss.errai.marshalling.ErraiMarshalling" />
+  <source path="shared" />
+</module>

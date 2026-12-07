@@ -1,0 +1,8 @@
+<module rename-to="loggingSmoke">
+  <inherits name="com.google.gwt.user.User"/>
+  <inherits name="org.jboss.errai.common.Logging"/>
+  <!-- GWT 2.13 otherwise strips INFO calls from production permutations. -->
+  <set-property name="gwt.logging.enabled" value="TRUE"/>
+  <source path="client"/>
+  <entry-point class="integration.client.LoggingSmoke"/>
+</module>

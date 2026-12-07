@@ -1,0 +1,98 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>org.jboss.errai</groupId>
+    <artifactId>errai-jakarta-build</artifactId>
+    <version>5.0.0</version>
+    <relativePath>../pom.xml</relativePath>
+  </parent>
+
+  <groupId>org.jboss.errai</groupId>
+  <artifactId>errai-jakarta</artifactId>
+  <version>5.0.0</version>
+  <packaging>pom</packaging>
+  <name>Errai Jakarta Dependency Aggregator</name>
+  <description>Jakarta-compatible Errai modules and maintained source overrides.</description>
+
+  <repositories>
+    <repository>
+      <id>jboss-public-repository-group</id>
+      <name>JBoss Public Repository Group</name>
+      <url>https://repository.jboss.org/nexus/content/groups/public/</url>
+    </repository>
+  </repositories>
+
+  <modules>
+    <module>../jakarta-gwt</module>
+    <module>errai-common-jakarta</module>
+    <module>errai-config-jakarta</module>
+    <module>errai-codegen-jakarta</module>
+    <module>errai-marshalling-jakarta</module>
+    <module>errai-data-binding-jakarta</module>
+    <module>errai-bus-jakarta</module>
+    <module>errai-ioc-bus-support-jakarta</module>
+    <module>errai-ioc-jakarta</module>
+    <module>errai-javax-enterprise-jakarta</module>
+    <module>errai-security-shared-jakarta</module>
+    <module>errai-security-client-jakarta</module>
+    <module>errai-jaxrs-client-jakarta</module>
+    <module>errai-jaxrs-provider-jakarta</module>
+    <module>errai-validation-jakarta</module>
+    <module>errai-jpa-client-jakarta</module>
+    <module>errai-jpa-datasync-jakarta</module>
+    <module>errai-cdi-shared-jakarta</module>
+    <module>errai-cdi-client-jakarta</module>
+    <module>errai-ui-jakarta</module>
+    <module>errai-navigation-jakarta</module>
+    <module>errai-codegen-gwt-jakarta</module>
+    <module>errai-security-server-jakarta</module>
+    <module>errai-cdi-server-jakarta</module>
+    <module>errai-cdi-jboss-jakarta</module>
+    <module>errai-jboss-as-support-jakarta</module>
+  </modules>
+
+  <properties>
+    <jakarta.translator.path>${project.basedir}/../build-tools/JakartaSourceTranslator.java</jakarta.translator.path>
+  </properties>
+
+  <profiles>
+    <profile>
+      <id>refresh-upstream</id>
+      <properties>
+        <jakarta.translation.mode>refresh-upstream</jakarta.translation.mode>
+      </properties>
+    </profile>
+    <profile>
+      <id>with-demos</id>
+      <modules>
+        <module>errai-demos-jakarta</module>
+      </modules>
+    </profile>
+  </profiles>
+
+  <build>
+    <pluginManagement>
+      <plugins>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-source-plugin</artifactId>
+          <version>3.3.1</version>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-javadoc-plugin</artifactId>
+          <version>3.6.3</version>
+          <configuration>
+            <doclint>none</doclint>
+            <failOnError>false</failOnError>
+          </configuration>
+        </plugin>
+      </plugins>
+    </pluginManagement>
+
+    <plugins>
+    </plugins>
+  </build>
+</project>

@@ -1,0 +1,6 @@
+<module>
+  <source path="cdi"/>
+  <source path="inject"/>
+  <source path="annotation"/>
+  <source path="interceptor"/>
+</module>

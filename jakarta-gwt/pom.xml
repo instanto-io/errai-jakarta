@@ -1,0 +1,46 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>org.jboss.errai</groupId>
+    <artifactId>errai-jakarta-build</artifactId>
+    <version>5.0.0</version>
+    <relativePath>../pom.xml</relativePath>
+  </parent>
+
+  <groupId>org.jboss.errai</groupId>
+  <artifactId>errai-jakarta-gwt</artifactId>
+  <version>5.0.0</version>
+  <packaging>pom</packaging>
+  <name>Errai Jakarta GWT Stubs</name>
+
+  <modules>
+    <module>jakarta-inject-gwt</module>
+    <module>jakarta-annotation-gwt</module>
+    <module>jakarta-enterprise-gwt</module>
+    <module>jakarta-interceptor-gwt</module>
+    <module>javax-inject-gwt-bridge</module>
+    <module>javax-enterprise-gwt-bridge</module>
+    <module>javax-annotation-gwt-bridge</module>
+    <module>jakarta-rs-gwt</module>
+  </modules>
+
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-source-plugin</artifactId>
+        <version>3.3.1</version>
+        <executions>
+          <execution>
+            <id>attach-sources</id>
+            <goals>
+              <goal>jar-no-fork</goal>
+            </goals>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+</project>

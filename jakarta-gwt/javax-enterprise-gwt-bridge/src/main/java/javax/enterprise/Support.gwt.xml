@@ -1,0 +1,4 @@
+<module>
+  <inherits name="javax.inject.InjectBridge"/>
+  <source path=""/>
+</module>

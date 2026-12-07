@@ -1,0 +1,26 @@
+
+<!DOCTYPE module PUBLIC "-//Google Inc.//DTD Google Web Toolkit 1.6//EN"
+        "http://google-web-toolkit.googlecode.com/svn/releases/1.6/distro-source/core/src/gwt-module.dtd">
+
+<module rename-to="RestDemo">
+  <inherits name="com.google.gwt.user.User"/>
+  <inherits name="com.google.common.collect.Collect"/>
+  <inherits name="elemental2.dom.Dom"/>
+  <inherits name="org.jboss.errai.common.ErraiCommon"/>
+  <inherits name="org.jboss.errai.enterprise.Jaxrs"/>
+  <inherits name="org.jboss.errai.bus.ErraiBus"/>
+  <inherits name="org.jboss.errai.ioc.Container"/>
+  <inherits name="org.jboss.errai.enterprise.CDI" />
+  <inherits name="jakarta.enterprise.JakartaStubs"/>
+  <inherits name="jakarta.inject.JakartaInjectStubs"/>
+  <inherits name="jakarta.annotation.JakartaAnnotationStubs"/>
+  <inherits name="jakarta.interceptor.JakartaInterceptorStubs"/>
+  <inherits name="jakarta.ws.rs.Annotations"/>
+
+  <!-- Report client start-up and errors in the browser console. -->
+  <set-property name="gwt.logging.consoleHandler" value="ENABLED"/>
+  <set-property name="gwt.logging.logLevel" value="INFO"/>
+
+  <source path="client/local"/>
+  <source path="client/shared"/>
+</module>

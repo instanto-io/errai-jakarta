@@ -1,0 +1,16 @@
+<module>
+  <inherits name="com.google.gwt.http.HTTP" />
+  <inherits name="com.google.common.collect.Collect" />
+  <inherits name="org.jboss.errai.common.ErraiCommon" />
+  <inherits name="org.jboss.errai.marshalling.ErraiMarshalling" />
+  <inherits name="jakarta.ws.rs.Annotations" />
+
+  <!-- Registers the generated JAX-RS proxies used by Caller<> and RestClient. -->
+  <entry-point class="org.jboss.errai.enterprise.client.jaxrs.JaxrsModule" />
+
+  <generate-with class="org.jboss.errai.enterprise.rebind.JaxrsProxyLoaderGenerator">
+    <when-type-assignable class="org.jboss.errai.enterprise.client.jaxrs.JaxrsProxyLoader" />
+  </generate-with>
+
+  <source path="client" />
+</module>

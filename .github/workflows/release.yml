@@ -1,0 +1,141 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing tag to publish, for example v5.0.0
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: errai-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment: release
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - uses: actions/cache@v4
+        with:
+          path: target/upstream-cache
+          key: errai-upstream-${{ hashFiles('build-tools/upstream.properties') }}
+          restore-keys: errai-upstream-
+      - name: Resolve and check the release version
+        id: version
+        run: |
+          set -euo pipefail
+          version=$(mvn -q -DforceStdout help:evaluate -Dexpression=project.version)
+          tag="${{ inputs.tag || github.ref_name }}"
+          case "${version}" in
+            *-SNAPSHOT)
+              echo "refusing to release snapshot version ${version}" >&2
+              exit 1
+              ;;
+          esac
+          if [ "${tag}" != "v${version}" ]; then
+            echo "tag ${tag} does not match v${version}" >&2
+            exit 1
+          fi
+          echo "version=${version}" >> "${GITHUB_OUTPUT}"
+      - name: Test deployment packaging guard
+        run: java build-tools/VerifyRuntimePackaging.java --self-test
+      - name: Check pinned source preparation
+        run: java build-tools/PrepareUpstreamSources.java --self-test
+      - name: Build and test
+        run: mvn -B -ntp verify
+      - name: Verify binary and source notices
+        run: java build-tools/VerifyNotices.java
+      - name: Stage the release
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_RELEASE_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_RELEASE_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_BUCKET: instanto-releases
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          probe="org/jboss/errai/errai-bus-jakarta/${VERSION}/"
+          if aws s3 ls "s3://${R2_BUCKET}/${probe}" \
+              --endpoint-url "${R2_ENDPOINT}" | grep -q .; then
+            echo "${VERSION} is already published; releases are immutable" >&2
+            exit 1
+          fi
+          # Seed the staging repository with the published metadata so that
+          # deploy merges this version into each artifact's version list
+          # instead of replacing it.
+          mkdir -p target/maven-repo
+          aws s3 sync "s3://${R2_BUCKET}" target/maven-repo \
+            --endpoint-url "${R2_ENDPOINT}" \
+            --exclude '*' --include '*maven-metadata.xml*' \
+            --no-progress
+          mvn -B -ntp -DskipTests -Dmaven.install.skip=true deploy \
+            -DaltDeploymentRepository=instanto::default::file://${GITHUB_WORKSPACE}/target/maven-repo
+      - name: Publish the release to releases.instanto.io
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_RELEASE_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_RELEASE_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_BUCKET: instanto-releases
+        run: |
+          set -euo pipefail
+          test -d target/maven-repo
+          # Versioned files never change once published.
+          aws s3 sync target/maven-repo "s3://${R2_BUCKET}" \
+            --endpoint-url "${R2_ENDPOINT}" \
+            --exclude '*maven-metadata.xml*' \
+            --cache-control "public, max-age=31536000, immutable" \
+            --no-progress
+          # Metadata lists every version and changes with each release, so it
+          # is uploaded last and cached briefly.
+          aws s3 sync target/maven-repo "s3://${R2_BUCKET}" \
+            --endpoint-url "${R2_ENDPOINT}" \
+            --exclude '*' --include '*maven-metadata.xml*' \
+            --cache-control "public, max-age=300" \
+            --no-progress
+      - name: Verify the published release
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          base="https://releases.instanto.io/org/jboss/errai/errai-bus-jakarta"
+          pom="${base}/${VERSION}/errai-bus-jakarta-${VERSION}.pom"
+          metadata="${base}/maven-metadata.xml"
+          for url in "${pom}" "${metadata}"; do
+            ok=""
+            for attempt in 1 2 3 4 5; do
+              if curl -fsS --max-time 20 "${url}" >/dev/null; then
+                ok=1
+                break
+              fi
+              sleep 10
+            done
+            if [ -z "${ok}" ]; then
+              echo "could not read ${url}" >&2
+              exit 1
+            fi
+            echo "published ${url}"
+          done
+          if ! curl -fsS --max-time 20 "${metadata}" \
+              | grep -q "<version>${VERSION}</version>"; then
+            echo "maven-metadata.xml does not list ${VERSION}" >&2
+            exit 1
+          fi

@@ -1,0 +1,10 @@
+**/target/
+**/WEB-INF/classes/
+**/.errai/
+**/.gwt/
+.idea/
+*.iml
+.DS_Store
+.env
+.env.*
+settings.xml

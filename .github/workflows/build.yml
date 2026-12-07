@@ -1,0 +1,48 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: errai-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - uses: actions/cache@v4
+        with:
+          path: target/upstream-cache
+          key: errai-upstream-${{ hashFiles('build-tools/upstream.properties') }}
+          restore-keys: errai-upstream-
+      - name: Test deployment packaging guard
+        run: java build-tools/VerifyRuntimePackaging.java --self-test
+      - name: Check pinned source preparation
+        run: java build-tools/PrepareUpstreamSources.java --self-test
+      - name: Build and test
+        run: mvn -B -ntp verify
+      - name: Verify binary and source notices
+        run: java build-tools/VerifyNotices.java
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: '**/target/surefire-reports/**'
+          if-no-files-found: ignore
