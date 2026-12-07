@@ -126,10 +126,80 @@ than the version alone, separates these builds from upstream artifacts such as
 under an unsuffixed upstream artifact ID. Genuine upstream dependencies retain
 their original coordinates and versions.
 
-### Build and install locally
+### Getting started
 
-The simplest migration path is to build the fork and install it into the local
-Maven repository:
+Add the public repository. No credentials are required, and only released
+versions are published there:
+
+```xml
+<repositories>
+  <repository>
+    <id>instanto-releases</id>
+    <url>https://releases.instanto.io/</url>
+  </repository>
+</repositories>
+```
+
+Import the BOM, which keeps every Errai Jakarta artifact on one version:
+
+```xml
+<dependencyManagement>
+  <dependencies>
+    <dependency>
+      <groupId>org.jboss.errai</groupId>
+      <artifactId>errai-bom-jakarta</artifactId>
+      <version>5.0.0</version>
+      <type>pom</type>
+      <scope>import</scope>
+    </dependency>
+  </dependencies>
+</dependencyManagement>
+```
+
+Then add one starter to each part of the application. A starter is a POM
+that brings the Errai artifacts that part needs, so you do not list them one
+by one.
+
+| Part of the application | Starter | What it brings |
+| --- | --- | --- |
+| Shared module: types and interfaces used by client and server | `errai-shared-jakarta` | `@Portable` and the other marshalling annotations, and `@Remote` for RPC interfaces |
+| GWT client module | `errai-client-jakarta` | Dependency injection, CDI events, the message bus, marshalling, templates, data binding, navigation, the JAX-RS client, and the Jakarta API copies the GWT compiler needs |
+| Server WAR | `errai-server-jakarta` | The message bus and CDI integration, and the JAX-RS provider |
+
+Each starter is added with `<type>pom</type>` and no version:
+
+```xml
+<dependency>
+  <groupId>org.jboss.errai</groupId>
+  <artifactId>errai-client-jakarta</artifactId>
+  <type>pom</type>
+</dependency>
+```
+
+What the application adds itself:
+
+- **Client:** `gwt-user`, and `gwt-dev` at `provided` scope, at the GWT
+  version you build with (we test 2.13.1). The module file inherits the Errai
+  modules it uses, for example `org.jboss.errai.enterprise.CDI` and
+  `org.jboss.errai.enterprise.Jaxrs`; no Jakarta API modules are needed.
+- **Shared module and WAR:** the Jakarta APIs your own code uses, for example
+  `jakarta.ws.rs-api` for REST interfaces, at `provided` scope. The server
+  provides them, and the client starter brings their GWT copies. No Jakarta API
+  JAR needs to be deployed in the WAR.
+- **On WildFly:** `errai-jboss-as-support-jakarta` in the WAR, as with
+  upstream.
+- **Optional features:** security (`errai-security-client-jakarta` in the
+  client, `errai-security-server-jakarta` in the WAR), validation
+  (`errai-validation-jakarta`) and client persistence
+  (`errai-jpa-client-jakarta`, `errai-jpa-datasync-jakarta`). The BOM supplies
+  their versions.
+
+The [JAX-RS CRUD demo](errai-jakarta/errai-demos-jakarta/errai-jaxrs-demo-crud-jakarta)
+is laid out this way, with `shared`, `client` and `war` modules.
+
+### Build from source
+
+To build and install a version into the local Maven repository instead:
 
 ```sh
 git clone https://github.com/instanto-io/errai-jakarta.git
@@ -137,46 +207,19 @@ cd errai-jakarta
 mvn -B -ntp -DskipTests install
 ```
 
-Replace upstream Errai dependencies with the matching `-jakarta` artifacts:
-
-```xml
-<dependency>
-  <groupId>org.jboss.errai</groupId>
-  <artifactId>errai-bus-jakarta</artifactId>
-  <version>5.0.0</version>
-</dependency>
-```
-
-Keep all fork modules, including the `jakarta.*-gwt` and `javax-*-gwt-bridge`
-artifacts, on that same version. Do not change upstream `errai-*` dependencies to
-this version unless they are one of this repository's fork artifacts.
-
-### Use the public Maven repository
-
-To resolve a released version, add the public repository:
-
-```xml
-<repository>
-  <id>instanto-releases</id>
-  <url>https://releases.instanto.io/</url>
-</repository>
-```
-
-No credentials are required. Only released versions are public. Maven's
-default is releases enabled and snapshots disabled, so no extra flags are
-needed.
-
 ## Migrating an existing Errai application
 
-1. Build and install the fork, or add the public Maven repository.
-2. Replace each migrated Errai dependency with its `-jakarta` artifact, for
-   example `errai-bus` → `errai-bus-jakarta`.
+1. Add the public Maven repository and import `errai-bom-jakarta`, as in
+   [Getting started](#getting-started).
+2. Replace the Errai dependencies with the starters for the shared, client and
+   server modules. For anything the starters do not cover, use the matching
+   `-jakarta` artifact, for example `errai-security-server` →
+   `errai-security-server-jakarta`, without a version.
 3. Update `javax.*` imports to `jakarta.*` where the application uses the
    migrated APIs.
 4. Build against GWT 2.13.1 and JDK 21, and run on WildFly 42.0.0.Final or
    another Jakarta EE 10 server.
-5. Keep every fork module on one version; do not mix `-jakarta` artifacts with
-   upstream Errai versions.
+5. Do not mix `-jakarta` artifacts with upstream Errai artifacts.
 6. On WildFly, add `errai-jboss-as-support-jakarta`, as with upstream. Add Netty,
    JGroups or the Eclipse compiler only if you use Errai's own WebSocket server,
    bus clustering or run-time class generation; see

@@ -29,19 +29,13 @@
     </dependency>
     <dependency>
       <groupId>org.jboss.errai</groupId>
-      <artifactId>errai-jaxrs-provider-jakarta</artifactId>
-      <version>${project.version}</version>
+      <artifactId>errai-server-jakarta</artifactId>
+      <type>pom</type>
     </dependency>
+    <!-- WildFly integration (VFS class scanning), chosen per deployment target as upstream's demo does. -->
     <dependency>
-      <groupId>org.jboss.errai</groupId>
-      <artifactId>errai-cdi-server-jakarta</artifactId>
-      <version>${project.version}</version>
-    </dependency>
-    <dependency>
-      <!-- WildFly integration (VFS class scanning), chosen per deployment target as upstream's demo does. -->
       <groupId>org.jboss.errai</groupId>
       <artifactId>errai-jboss-as-support-jakarta</artifactId>
-      <version>${project.version}</version>
     </dependency>
     <dependency>
       <groupId>jakarta.enterprise</groupId>

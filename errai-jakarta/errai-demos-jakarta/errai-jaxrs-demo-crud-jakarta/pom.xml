@@ -20,6 +20,19 @@
     <gwt.source.level>17</gwt.source.level>
   </properties>
 
+  <!-- The demo takes Errai the way an application does: the BOM pins every Errai Jakarta version, and the starters bring what each module needs. -->
+  <dependencyManagement>
+    <dependencies>
+      <dependency>
+        <groupId>org.jboss.errai</groupId>
+        <artifactId>errai-bom-jakarta</artifactId>
+        <version>${project.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
+
   <modules>
     <module>shared</module>
     <module>client</module>

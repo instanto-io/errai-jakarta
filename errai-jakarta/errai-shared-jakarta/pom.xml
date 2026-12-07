@@ -1,0 +1,32 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>org.jboss.errai</groupId>
+    <artifactId>errai-jakarta</artifactId>
+    <version>5.0.0</version>
+    <relativePath>../pom.xml</relativePath>
+  </parent>
+
+  <groupId>org.jboss.errai</groupId>
+  <artifactId>errai-shared-jakarta</artifactId>
+  <version>5.0.0</version>
+  <packaging>pom</packaging>
+  <name>Errai Jakarta shared</name>
+  <description>What an application's shared module needs: @Portable and related marshalling annotations, and @Remote for RPC interfaces.</description>
+
+  <!-- For a module of types and interfaces used by both the GWT client and the server. Jakarta APIs the shared code uses, such as jakarta.ws.rs-api for REST interfaces, belong at provided scope: the server provides them and errai-client-jakarta brings their GWT copies. -->
+  <dependencies>
+    <dependency>
+      <groupId>org.jboss.errai</groupId>
+      <artifactId>errai-common-jakarta</artifactId>
+      <version>${project.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.jboss.errai</groupId>
+      <artifactId>errai-bus-jakarta</artifactId>
+      <version>${project.version}</version>
+    </dependency>
+  </dependencies>
+</project>

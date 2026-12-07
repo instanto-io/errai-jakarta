@@ -126,6 +126,13 @@ compilation. Unlike upstream, these are not passed on:
 - test libraries (upstream passes on `junit`);
 - the Dev Mode class-hiding agent (`errai-client-local-class-hider`).
 
+The `jakarta.*-gwt` and `javax-*-gwt-bridge` artifacts contain Jakarta API
+classes for the GWT compiler. Only `errai-client-jakarta` brings them, with the
+full CDI API ahead of them for Errai's code generators, so they reach the GWT
+client module and not the WAR. A WAR built with `errai-server-jakarta` contains
+no Jakarta API JARs; this was checked with the JAX-RS CRUD demo on WildFly
+42.0.0.Final.
+
 Netty (Errai's own WebSocket server), JGroups (bus clustering) and the Eclipse
 compiler (generating server classes at run time) are optional: add them if you
 use those features. Without the Eclipse compiler, application servers use
@@ -152,9 +159,10 @@ WildFly's `vfs:` URLs.
 
 ## Artifact identity
 
-None of our artifact IDs is used by upstream. We compared all 36 published IDs
+None of our artifact IDs is used by upstream. We compared all 41 published IDs
 with the 95 IDs upstream has published under `org.jboss.errai` on Maven
 Central and the 63 POMs on upstream `main`. Modified upstream modules carry a
 `-jakarta` suffix. Our other artifacts (`errai-build-parent`,
-`errai-jakarta-build`, `errai-jakarta-gwt`, `jakarta.*-gwt` and
-`javax-*-gwt-bridge`) have no upstream equivalent.
+`errai-jakarta-build`, `errai-jakarta-gwt`, `errai-bom-jakarta`, the starters
+`errai-shared-jakarta`, `errai-client-jakarta` and `errai-server-jakarta`,
+`jakarta.*-gwt` and `javax-*-gwt-bridge`) have no upstream equivalent.

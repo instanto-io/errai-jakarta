@@ -17,14 +17,8 @@
   <dependencies>
     <dependency>
       <groupId>org.jboss.errai</groupId>
-      <artifactId>errai-common-jakarta</artifactId>
-      <version>${project.version}</version>
-    </dependency>
-    <dependency>
-      <groupId>org.jboss.errai</groupId>
-      <artifactId>jakarta.ws.rs-gwt</artifactId>
-      <version>${project.version}</version>
-      <scope>provided</scope>
+      <artifactId>errai-shared-jakarta</artifactId>
+      <type>pom</type>
     </dependency>
     <dependency>
       <groupId>jakarta.ws.rs</groupId>

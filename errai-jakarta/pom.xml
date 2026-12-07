@@ -51,6 +51,10 @@
     <module>errai-cdi-server-jakarta</module>
     <module>errai-cdi-jboss-jakarta</module>
     <module>errai-jboss-as-support-jakarta</module>
+    <module>errai-bom-jakarta</module>
+    <module>errai-client-jakarta</module>
+    <module>errai-server-jakarta</module>
+    <module>errai-shared-jakarta</module>
   </modules>
 
   <properties>

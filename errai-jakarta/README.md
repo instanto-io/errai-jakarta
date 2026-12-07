@@ -39,6 +39,15 @@ all translation is confined to `target/`.
 Optional IOC diagnostics in `AbstractContext` are enabled with
 `window.erraiVerbose = true` before application startup.
 
+## BOM and starters
+
+`errai-bom-jakarta` and the starters `errai-shared-jakarta`,
+`errai-client-jakarta` and `errai-server-jakarta` are POMs only; they contain no
+upstream sources. When a published module is added or removed, update the BOM.
+When every client or every server needs a module, add it to that starter. The
+JAX-RS CRUD demo takes Errai only through the BOM and starters, so building the
+demos checks that the starters are complete.
+
 ## Demos
 
 Demos build with `-Pwith-demos` and are not published.

@@ -11,11 +11,6 @@
   <inherits name="org.jboss.errai.bus.ErraiBus"/>
   <inherits name="org.jboss.errai.ioc.Container"/>
   <inherits name="org.jboss.errai.enterprise.CDI" />
-  <inherits name="jakarta.enterprise.JakartaStubs"/>
-  <inherits name="jakarta.inject.JakartaInjectStubs"/>
-  <inherits name="jakarta.annotation.JakartaAnnotationStubs"/>
-  <inherits name="jakarta.interceptor.JakartaInterceptorStubs"/>
-  <inherits name="jakarta.ws.rs.Annotations"/>
 
   <!-- Report client start-up and errors in the browser console. -->
   <set-property name="gwt.logging.consoleHandler" value="ENABLED"/>
