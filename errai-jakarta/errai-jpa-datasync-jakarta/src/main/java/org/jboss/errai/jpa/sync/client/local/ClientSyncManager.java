@@ -298,6 +298,7 @@ public class ClientSyncManager {
    */
   private <E> void applyResults(List<SyncResponse<E>> syncResponses) {
     // XXX could we factor this decision tree into apply() methods on the sync response objects?
+    boolean idChangesApplied = false;
     for (SyncResponse<E> response : syncResponses) {
       System.out.println("SSS Handling Sync response " + response.getClass());
       if (response instanceof ConflictResponse) {
@@ -340,40 +341,17 @@ public class ClientSyncManager {
         }
       }
       else if (response instanceof IdChangeResponse) {
-        IdChangeResponse<E> icr = (IdChangeResponse<E>) response;
-        System.out.println("    -> ID Change from " + icr.getOldId() + " to " + icr.getEntity());
-        E newEntity = icr.getEntity();
-        newEntity = expectedStateEm.merge(newEntity);
-
-        @SuppressWarnings("unchecked")
-        ErraiIdentifiableType<E> entityType = desiredStateEm.getMetamodel().entity((Class<E>) newEntity.getClass());
-        ErraiSingularAttribute<? super E, Object> idAttr = entityType.getId(Object.class);
-        changeId(entityType, icr.getOldId(), idAttr.get(newEntity));
-        desiredStateEm.merge(newEntity);
+        // The server sends its ID changes together; they are applied together, the first time one is met.
+        if (!idChangesApplied) {
+          applyIdChanges(syncResponses);
+          idChangesApplied = true;
+        }
       }
       else if (response instanceof NewRemoteEntityResponse) {
         NewRemoteEntityResponse<E> nrer = (NewRemoteEntityResponse<E>) response;
         System.out.println("    -> New " + nrer.getEntity());
 
-        @SuppressWarnings("unchecked")
-        Class<E> entityClass = (Class<E>) nrer.getEntity().getClass();
-
-        Key<E, ?> conflictingKey = desiredStateEm.keyFor(nrer.getEntity());
-        E inTheWay = desiredStateEm.find(conflictingKey, Collections.<String,Object>emptyMap());
-        if (inTheWay != null) {
-          ErraiIdentifiableType<E> entityType = desiredStateEm.getMetamodel().entity(entityClass);
-          ErraiSingularAttribute<? super E, Object> idAttr = entityType.getId(Object.class);
-          ErraiIdGenerator<Object> idGenerator = idAttr.getValueGenerator();
-          if (idGenerator != null && idGenerator.hasNext(desiredStateEm)) {
-            Object newLocalId = idGenerator.next(desiredStateEm);
-            changeId(entityType, conflictingKey.getId(), newLocalId);
-          }
-          else {
-            throw new IllegalStateException(
-                    "New entity from server would clobber local entity with same id, and we are unable to generate a new ID." +
-                    " Conflict is for: " + conflictingKey);
-          }
-        }
+        moveLocalEntityOutOfTheWay(nrer.getEntity());
 
         // these are really "persist" operations, but using merge so each entity manager gets its own instance
         expectedStateEm.merge(nrer.getEntity());
@@ -398,6 +376,73 @@ public class ClientSyncManager {
    * @param oldId The ID that the entity currently has.
    * @param newId The ID that the entity will have when this method returns.
    */
+  /**
+   * Gives each entity this client created the ID the server chose for it. Every one of them leaves the desired
+   * state before any of them takes its new ID, because one may take an ID that another is giving up. A local
+   * entity that is not part of this change but holds a chosen ID (for example one left by another user, or one
+   * from before the server's database was recreated) moves to a new local ID first.
+   */
+  private <E> void applyIdChanges(List<SyncResponse<E>> syncResponses) {
+    final List<IdChangeResponse<E>> idChanges = new ArrayList<IdChangeResponse<E>>();
+    final List<E> localEntities = new ArrayList<E>();
+    for (SyncResponse<E> response : syncResponses) {
+      if (response instanceof IdChangeResponse) {
+        IdChangeResponse<E> icr = (IdChangeResponse<E>) response;
+        System.out.println("    -> ID Change from " + icr.getOldId() + " to " + icr.getEntity());
+        E local = desiredStateEm.find(entityTypeOf(icr.getEntity()).getJavaType(), icr.getOldId());
+        if (local != null) {
+          desiredStateEm.remove(local);
+          desiredStateEm.flush();
+          desiredStateEm.detach(local);
+        }
+        idChanges.add(icr);
+        localEntities.add(local);
+      }
+    }
+
+    for (int i = 0; i < idChanges.size(); i++) {
+      E newEntity = idChanges.get(i).getEntity();
+      E local = localEntities.get(i);
+      moveLocalEntityOutOfTheWay(newEntity);
+      expectedStateEm.merge(newEntity);
+      if (local != null) {
+        // keep the application's instance managed, now under the server's ID
+        ErraiSingularAttribute<? super E, Object> idAttr = entityTypeOf(newEntity).getId(Object.class);
+        idAttr.set(local, idAttr.get(newEntity));
+        desiredStateEm.persist(local);
+      }
+      desiredStateEm.merge(newEntity);
+    }
+  }
+
+  /**
+   * Moves the local entity, if any, that has the same ID as the given entity from the server to a newly
+   * generated local ID, so the server's entity can take that ID.
+   */
+  private <E> void moveLocalEntityOutOfTheWay(E fromServer) {
+    Key<E, ?> conflictingKey = desiredStateEm.keyFor(fromServer);
+    E inTheWay = desiredStateEm.find(conflictingKey, Collections.<String,Object>emptyMap());
+    if (inTheWay != null) {
+      ErraiIdentifiableType<E> entityType = entityTypeOf(fromServer);
+      ErraiSingularAttribute<? super E, Object> idAttr = entityType.getId(Object.class);
+      ErraiIdGenerator<Object> idGenerator = idAttr.getValueGenerator();
+      if (idGenerator != null && idGenerator.hasNext(desiredStateEm)) {
+        Object newLocalId = idGenerator.next(desiredStateEm);
+        changeId(entityType, conflictingKey.getId(), newLocalId);
+      }
+      else {
+        throw new IllegalStateException(
+                "Entity from server would clobber local entity with same id, and we are unable to generate a new ID." +
+                " Conflict is for: " + conflictingKey);
+      }
+    }
+  }
+
+  @SuppressWarnings("unchecked")
+  private <E> ErraiIdentifiableType<E> entityTypeOf(E entity) {
+    return desiredStateEm.getMetamodel().entity((Class<E>) entity.getClass());
+  }
+
   private <E> void changeId(ErraiIdentifiableType<E> entityType, Object oldId, Object newId) {
     // XXX this routine is probably better handled internally by the ErraiEntityManager
     // TODO what about related entities that refer to this one? (needs tests)

@@ -215,6 +215,74 @@ public class ClientSyncManagerIntegrationTest extends GWTTestCase {
     assertEquals(newRemote.toString(), esem.find(SimpleEntity.class, newRemote.getId()).toString());
   }
 
+  // The server gives an entity this client created an ID that an unrelated local entity already has: for
+  // example one another user left in the browser, or one from before the server's database was recreated.
+  // The unrelated entity has to move to another local ID first.
+  public void testIdChangeToIdOfUnrelatedLocalEntity() {
+    final ErraiEntityManager esem = csm.getExpectedStateEm();
+    final ErraiEntityManager dsem = csm.getDesiredStateEm();
+
+    final SimpleEntity unrelated = simpleEntity("left behind", 100L);
+    final SimpleEntity created = simpleEntity("created on this client", 200L);
+    dsem.persist(unrelated);
+    dsem.persist(created);
+    dsem.flush();
+
+    final SimpleEntity fromServer = simpleEntity("created on this client", 100L);
+
+    final List<SyncResponse<SimpleEntity>> fakeServerResponses = new ArrayList<>();
+    fakeServerResponses.add(new IdChangeResponse<>(200L, fromServer));
+    performColdSync(createdRequestsInQueryOrder(dsem), fakeServerResponses);
+
+    assertFalse("Unrelated entity should have moved off ID 100", Long.valueOf(100L).equals(unrelated.getId()));
+    assertSame(unrelated, dsem.find(SimpleEntity.class, unrelated.getId()));
+
+    assertNull(dsem.find(SimpleEntity.class, 200L));
+    assertSame(created, dsem.find(SimpleEntity.class, 100L));
+    assertEquals(fromServer.toString(), created.toString());
+    assertEquals(fromServer.toString(), esem.find(SimpleEntity.class, 100L).toString());
+  }
+
+  // Two entities this client created swap IDs on the server: each takes the ID the other is giving up.
+  public void testIdChangesThatSwapIds() {
+    final ErraiEntityManager esem = csm.getExpectedStateEm();
+    final ErraiEntityManager dsem = csm.getDesiredStateEm();
+
+    final SimpleEntity first = simpleEntity("first", 300L);
+    final SimpleEntity second = simpleEntity("second", 301L);
+    dsem.persist(first);
+    dsem.persist(second);
+    dsem.flush();
+
+    final List<SyncResponse<SimpleEntity>> fakeServerResponses = new ArrayList<>();
+    fakeServerResponses.add(new IdChangeResponse<>(300L, simpleEntity("first", 301L)));
+    fakeServerResponses.add(new IdChangeResponse<>(301L, simpleEntity("second", 300L)));
+    performColdSync(createdRequestsInQueryOrder(dsem), fakeServerResponses);
+
+    assertSame(first, dsem.find(SimpleEntity.class, 301L));
+    assertSame(second, dsem.find(SimpleEntity.class, 300L));
+    assertEquals(first.toString(), esem.find(SimpleEntity.class, 301L).toString());
+    assertEquals(second.toString(), esem.find(SimpleEntity.class, 300L).toString());
+  }
+
+  private static SimpleEntity simpleEntity(final String string, final Long id) {
+    final SimpleEntity entity = new SimpleEntity();
+    entity.setString(string);
+    entity.setDate(new Timestamp(1234567L));
+    entity.setInteger(9999);
+    SimpleEntity.setId(entity, id);
+    return entity;
+  }
+
+  // The client sends one "created" request per entity, in the order its query returns them.
+  private static List<SyncRequestOperation<SimpleEntity>> createdRequestsInQueryOrder(final ErraiEntityManager em) {
+    final List<SyncRequestOperation<SimpleEntity>> requests = new ArrayList<>();
+    for (final SimpleEntity entity : em.createNamedQuery("allSimpleEntities", SimpleEntity.class).getResultList()) {
+      requests.add(SyncRequestOperation.created(entity));
+    }
+    return requests;
+  }
+
   public void testUpdateFromServer() {
     final SimpleEntity newEntity = new SimpleEntity();
     newEntity.setString("the string value");
