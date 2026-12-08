@@ -3,6 +3,7 @@
 <module>
     <inherits name='com.google.gwt.user.User'/>
     <inherits name='org.jboss.errai.databinding.DataBinding'/>
+    <source path='client'/>
     <super-source path='super'/>
 
     <generate-with class="org.jboss.errai.validation.rebind.ValidatorFactoryGenerator">

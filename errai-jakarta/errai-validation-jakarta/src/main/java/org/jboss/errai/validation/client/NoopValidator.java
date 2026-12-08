@@ -98,22 +98,20 @@ public class NoopValidator extends AbstractGwtValidator {
         return Collections.emptySet();
       }
 
-      @Override
+      // The methods below come from Bean Validation 1.1. GWT compiles against 1.0,
+      // where they override nothing, so they carry no @Override.
       public Set<MethodDescriptor> getConstrainedMethods(final MethodType methodType, final MethodType... methodTypes) {
         return Collections.emptySet();
       }
 
-      @Override
       public Set<ConstructorDescriptor> getConstrainedConstructors() {
         return Collections.emptySet();
       }
 
-      @Override
       public MethodDescriptor getConstraintsForMethod(final String methodName, final Class<?>... parameterTypes) {
         return null;
       }
 
-      @Override
       public ConstructorDescriptor getConstraintsForConstructor(final Class<?>... parameterTypes) {
         return null;
       }
