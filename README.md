@@ -202,8 +202,22 @@ A shared module adds what its own types use: `errai-security-shared-jakarta`
 for `@RestrictedAccess` on shared interfaces, `jakarta.persistence-api` at
 `provided` scope for entities, and `javax.validation:validation-api` at
 `provided` scope for constraints. Client-side validation uses the
-`javax.validation` constraints that GWT supports. Client persistence and
-validation do not compile with GWT's `-strict` option; see the
+`javax.validation` constraints that GWT supports.
+
+GWT checks those constraints with Hibernate Validator 4.1, so a GWT client
+that uses validation also adds, at `provided` scope:
+
+- `org.hibernate:hibernate-validator:4.1.0.Final`, both the JAR and its
+  `sources` classifier, each with all of its own dependencies excluded.
+  Hibernate Validator 4.1 brings an old `slf4j-api` that would replace the one
+  Errai's code generators need, and every generator would then fail.
+- `javax.xml.bind:jaxb-api` (2.3.1). Hibernate Validator 4.1 uses JAXB, which
+  Java 11 and later no longer include.
+
+The GWT module then inherits `org.hibernate.validator.HibernateValidator`. The
+[JPA to-do demo](errai-jakarta/errai-demos-jakarta/errai-jpa-demo-todo-list-jakarta)
+shows this setup together with security, client persistence and data sync.
+GWT's `-strict` option does not pass yet; see the
 [known limits](docs/UPSTREAM-5.0.0-FINAL.md#known-limits).
 
 The [JAX-RS CRUD demo](errai-jakarta/errai-demos-jakarta/errai-jaxrs-demo-crud-jakarta)
