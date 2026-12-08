@@ -45,10 +45,12 @@
       <artifactId>errai-marshalling-jakarta</artifactId>
       <version>5.0.0</version>
     </dependency>
+    <!-- Provided, as upstream: errai-ui only supplies a meta-annotation of @RestrictedAccess, which the server does not need. The GWT client has errai-ui. -->
     <dependency>
       <groupId>org.jboss.errai</groupId>
       <artifactId>errai-ui-jakarta</artifactId>
       <version>5.0.0</version>
+      <scope>provided</scope>
     </dependency>
     <dependency>
       <groupId>org.jboss.errai</groupId>

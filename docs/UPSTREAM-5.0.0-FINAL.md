@@ -139,6 +139,15 @@ use those features. Without the Eclipse compiler, application servers use
 dynamic serialization; with it, WildFly attempts a run-time compilation that
 fails before falling back to dynamic serialization.
 
+Two POMs pass on less than upstream's, so that optional features add only
+their own JARs to a WAR. `errai-jpa-datasync-jakarta` does not pass on
+`errai-jpa-client-jakarta` or `errai-cdi-client-jakarta`; upstream's passes
+on both, and with them Hibernate 5. Its server classes use neither, and the
+GWT client adds `errai-jpa-client-jakarta` itself. `errai-security-shared-jakarta`
+does not pass on `errai-ui-jakarta`, as upstream's security server does not:
+it only supplies a meta-annotation of `@RestrictedAccess`. A WAR with security
+and data sync was checked on WildFly 42.0.0.Final.
+
 As with upstream, the WildFly integration module `errai-jboss-as-support-jakarta`
 is the application's choice. Without it, Errai's class scanning cannot read
 WildFly's `vfs:` URLs.
@@ -149,6 +158,11 @@ WildFly's `vfs:` URLs.
   future.
 - `Event.select(TypeLiteral, ...)` and `Instance.select(TypeLiteral, ...)`
   throw `UnsupportedOperationException`.
+- Client persistence and validation do not compile with GWT's `-strict`
+  option. GWT reports errors in code an application does not reach: the
+  `EntityManager` methods that throw `UnsupportedOperationException`, Hibernate
+  Validator's `@Email` and `@URL` (use Errai's `GwtCompatibleEmail`), and
+  `InvocationContext`. Without `-strict`, GWT leaves that code out.
 - Client persistence emulates a subset of Jakarta Persistence: several newer
   `EntityManager` operations throw `UnsupportedOperationException`.
 - GWT validation keeps `javax.validation` at the GWT boundary. Some newer

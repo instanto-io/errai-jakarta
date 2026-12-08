@@ -37,10 +37,12 @@
       <artifactId>errai-common-jakarta</artifactId>
       <version>5.0.0</version>
     </dependency>
+    <!-- Client-only modules are provided: the server classes need neither, and a WAR must not receive client persistence or Hibernate 5. The GWT client adds errai-jpa-client-jakarta itself. -->
     <dependency>
       <groupId>org.jboss.errai</groupId>
       <artifactId>errai-jpa-client-jakarta</artifactId>
       <version>5.0.0</version>
+      <scope>provided</scope>
     </dependency>
     <dependency>
       <groupId>org.jboss.errai</groupId>
@@ -51,6 +53,7 @@
       <groupId>org.jboss.errai</groupId>
       <artifactId>errai-cdi-client-jakarta</artifactId>
       <version>5.0.0</version>
+      <scope>provided</scope>
     </dependency>
     <dependency>
       <groupId>jakarta.annotation</groupId>
@@ -68,6 +71,12 @@
       <groupId>jakarta.enterprise</groupId>
       <artifactId>jakarta.enterprise.cdi-api</artifactId>
       <version>3.0.0</version>
+      <scope>provided</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.gwtproject</groupId>
+      <artifactId>gwt-user</artifactId>
+      <version>${gwt.version}</version>
       <scope>provided</scope>
     </dependency>
     <dependency>

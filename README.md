@@ -188,14 +188,30 @@ What the application adds itself:
   JAR needs to be deployed in the WAR.
 - **On WildFly:** `errai-jboss-as-support-jakarta` in the WAR, as with
   upstream.
-- **Optional features:** security (`errai-security-client-jakarta` in the
-  client, `errai-security-server-jakarta` in the WAR), validation
-  (`errai-validation-jakarta`) and client persistence
-  (`errai-jpa-client-jakarta`, `errai-jpa-datasync-jakarta`). The BOM supplies
-  their versions.
+Optional features are added on the side that uses them. The BOM supplies
+their versions.
+
+| Feature | GWT client | WAR |
+| --- | --- | --- |
+| Security | `errai-security-client-jakarta` | `errai-security-server-jakarta` |
+| Validation | `errai-validation-jakarta` | |
+| Client persistence | `errai-jpa-client-jakarta` | |
+| Data sync | `errai-jpa-client-jakarta` and `errai-jpa-datasync-jakarta` | `errai-jpa-datasync-jakarta` |
+
+A shared module adds what its own types use: `errai-security-shared-jakarta`
+for `@RestrictedAccess` on shared interfaces, `jakarta.persistence-api` at
+`provided` scope for entities, and `javax.validation:validation-api` at
+`provided` scope for constraints. Client-side validation uses the
+`javax.validation` constraints that GWT supports. Client persistence and
+validation do not compile with GWT's `-strict` option; see the
+[known limits](docs/UPSTREAM-5.0.0-FINAL.md#known-limits).
 
 The [JAX-RS CRUD demo](errai-jakarta/errai-demos-jakarta/errai-jaxrs-demo-crud-jakarta)
-is laid out this way, with `shared`, `client` and `war` modules.
+is laid out this way, with `shared`, `client` and `war` modules. In a
+single-module application, as in upstream's demos, add `errai-server-jakarta`
+and the WAR artifacts at `compile` scope, and `errai-client-jakarta` and the
+client artifacts at `provided` scope. The WAR then receives the same JARs as in
+the three-module layout.
 
 ### Build from source
 
