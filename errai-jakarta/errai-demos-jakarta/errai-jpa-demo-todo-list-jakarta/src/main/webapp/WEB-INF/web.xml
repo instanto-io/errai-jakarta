@@ -25,9 +25,17 @@
     <url-pattern>*.erraiBus</url-pattern>
   </servlet-mapping>
 
-  <!--  This error page rule responds with the GWT Host page for pushstate Errai Navigation URLs -->
-  <error-page>
-    <error-code>404</error-code>
-    <location>/</location>
-  </error-page>
+  <!-- Each Errai Navigation page has its own URL. Serve the host page for those URLs, so a reload or a link
+       opens the page with status 200. Any other unknown URL is a normal 404. -->
+  <filter>
+    <filter-name>HostPageFilter</filter-name>
+    <filter-class>org.jboss.errai.demo.todo.server.HostPageFilter</filter-class>
+  </filter>
+  <filter-mapping>
+    <filter-name>HostPageFilter</filter-name>
+    <url-pattern>/list</url-pattern>
+    <url-pattern>/login</url-pattern>
+    <url-pattern>/signup</url-pattern>
+    <url-pattern>/share</url-pattern>
+  </filter-mapping>
 </web-app>
