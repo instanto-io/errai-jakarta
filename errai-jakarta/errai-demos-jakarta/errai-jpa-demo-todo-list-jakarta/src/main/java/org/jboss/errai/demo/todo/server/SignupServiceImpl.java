@@ -27,15 +27,11 @@ import org.jboss.errai.demo.todo.shared.RegistrationException;
 import org.jboss.errai.demo.todo.shared.SignupService;
 import org.jboss.errai.demo.todo.shared.TodoListUser;
 import org.jboss.errai.security.shared.service.AuthenticationService;
-import org.picketlink.idm.IdentityManager;
-import org.picketlink.idm.credential.Password;
-import org.picketlink.idm.model.basic.User;
 import org.slf4j.Logger;
 
 @Stateless @Service
 public class SignupServiceImpl implements SignupService {
 
-  @Inject private IdentityManager identityManager;
   @Inject private EntityManager entityManager;
   @Inject private AuthenticationService authService;
 
@@ -44,15 +40,16 @@ public class SignupServiceImpl implements SignupService {
   @TransactionAttribute(TransactionAttributeType.REQUIRED)
   @Override
   public TodoListUser register(TodoListUser newTodoListUser, String password) throws RegistrationException {
-    final User picketLinkUser = makePicketLinkUser(newTodoListUser);
-    final String email = picketLinkUser.getEmail();
+    final String email = newTodoListUser.getEmail().trim().toLowerCase();
+    if (entityManager.find(UserCredential.class, email) != null) {
+      throw new RegistrationException("A user with email '" + email + "' is already registered");
+    }
 
     //users login with their email address
     newTodoListUser.setLoginName(email);
     newTodoListUser.setEmail(email);
 
-    identityManager.add(picketLinkUser);
-    identityManager.updateCredential(picketLinkUser, new Password(password));
+    entityManager.persist(new UserCredential(email, password));
 
     entityManager.persist(newTodoListUser);
     entityManager.flush();
@@ -61,17 +58,6 @@ public class SignupServiceImpl implements SignupService {
     logger.info("Saved new user " + newTodoListUser + " (id=" + newTodoListUser.getEmail() + ")");
 
     return (TodoListUser) authService.login(email, password);
-  }
-
-  private User makePicketLinkUser(TodoListUser todoListUser) {
-    final String email = todoListUser.getEmail().toLowerCase();
-    final User picketLinkUser = new User(email);
-
-    picketLinkUser.setEmail(email);
-    picketLinkUser.setFirstName(todoListUser.getShortName());
-    picketLinkUser.setLastName(todoListUser.getFullName());
-
-    return picketLinkUser;
   }
 
 }

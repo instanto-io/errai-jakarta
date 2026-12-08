@@ -29,7 +29,6 @@ import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Size;
 
 import org.jboss.errai.common.client.api.annotations.Portable;
-import org.jboss.errai.common.client.logging.util.StringFormat;
 import org.jboss.errai.databinding.client.api.Bindable;
 import org.jboss.errai.security.shared.api.Group;
 import org.jboss.errai.security.shared.api.Role;
@@ -175,11 +174,8 @@ public class TodoListUser implements User {
 
   @Override
   public String toString() {
-    return StringFormat.format(
-            "TodoListUser: { loginName = '%s', shortName = '%s', fullName = '%s', email = '%s' }",
-            loginName,
-            shortName,
-            fullName,
-            email);
+    // Plain concatenation: this class also runs on the server, where GWT's RegExp (used by StringFormat) is absent.
+    return "TodoListUser: { loginName = '" + loginName + "', shortName = '" + shortName
+            + "', fullName = '" + fullName + "', email = '" + email + "' }";
   }
 }

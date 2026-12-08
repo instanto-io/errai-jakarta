@@ -24,71 +24,52 @@ import jakarta.persistence.EntityManager;
 
 import org.jboss.errai.bus.server.annotations.Service;
 import org.jboss.errai.demo.todo.shared.TodoListUser;
-import org.jboss.errai.security.shared.exception.AuthenticationException;
+import org.jboss.errai.security.shared.api.identity.User;
+import org.jboss.errai.security.shared.exception.AlreadyLoggedInException;
 import org.jboss.errai.security.shared.exception.FailedAuthenticationException;
 import org.jboss.errai.security.shared.service.AuthenticationService;
-import org.picketlink.Identity;
-import org.picketlink.Identity.AuthenticationResult;
-import org.picketlink.authentication.UserAlreadyLoggedInException;
-import org.picketlink.credential.DefaultLoginCredentials;
-import org.picketlink.idm.model.basic.User;
 
 @Stateless @Service
 public class AuthenticationServiceImpl implements AuthenticationService {
 
-  @Inject private DefaultLoginCredentials credentials;
-  @Inject private Identity identity;
+  @Inject private SignedInUser signedInUser;
   @Inject private EntityManager entityManager;
 
   @TransactionAttribute(TransactionAttributeType.REQUIRED)
   @Override
-  public org.jboss.errai.security.shared.api.identity.User login(String username, String password) {
-    credentials.setUserId(username);
-    credentials.setPassword(password);
-
-    final AuthenticationResult result;
-
-    try {
-      result = identity.login();
-    }
-    catch (UserAlreadyLoggedInException ex) {
-      throw new UserAlreadyLoggedInException("Already logged in as "
-              + ((User) identity.getAccount()).getLoginName());
-    }
-    catch (RuntimeException ex) {
-      throw new AuthenticationException("An error occurred during authentication.", ex);
+  public User login(String username, String password) {
+    if (signedInUser.isSignedIn()) {
+      throw new AlreadyLoggedInException("Already logged in as " + signedInUser.getLoginName());
     }
 
-    if (result == Identity.AuthenticationResult.SUCCESS) {
-      final User picketLinkUser = (User) identity.getAccount();
-      final TodoListUser todoListUser = lookupTodoListUser(picketLinkUser.getEmail());
-
-      return todoListUser;
-    }
-    else {
+    final String loginName = username == null ? "" : username.trim().toLowerCase();
+    final UserCredential credential = entityManager.find(UserCredential.class, loginName);
+    if (credential == null || password == null || !credential.matches(password)) {
       throw new FailedAuthenticationException();
     }
+
+    signedInUser.setLoginName(loginName);
+    return lookupTodoListUser(loginName);
   }
 
   @Override
   public boolean isLoggedIn() {
-    return identity.isLoggedIn();
+    return signedInUser.isSignedIn();
   }
 
   @Override
   public void logout() {
-    identity.logout();
+    signedInUser.setLoginName(null);
   }
 
   @TransactionAttribute(TransactionAttributeType.REQUIRED)
   @Override
-  public org.jboss.errai.security.shared.api.identity.User getUser() {
-    if (identity.isLoggedIn()) {
-      final User picketLinkUser = (User)identity.getAccount();
-      return lookupTodoListUser(picketLinkUser.getEmail());
+  public User getUser() {
+    if (signedInUser.isSignedIn()) {
+      return lookupTodoListUser(signedInUser.getLoginName());
     }
     else {
-      return org.jboss.errai.security.shared.api.identity.User.ANONYMOUS;
+      return User.ANONYMOUS;
     }
   }
 
