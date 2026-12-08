@@ -31,6 +31,7 @@ import org.jboss.errai.demo.todo.shared.SharedList;
 import org.jboss.errai.demo.todo.shared.TodoItem;
 import org.jboss.errai.demo.todo.shared.TodoListService;
 import org.jboss.errai.demo.todo.shared.TodoListUser;
+import org.jboss.errai.jpa.sync.client.local.ClientSyncManager;
 import org.jboss.errai.jpa.sync.client.local.Sync;
 import org.jboss.errai.jpa.sync.client.local.SyncParam;
 import org.jboss.errai.jpa.sync.client.shared.SyncResponses;
@@ -85,6 +86,7 @@ public class TodoListPage extends Composite {
   @Inject private @DataField Anchor logoutLink;
 
   @Inject private Caller<AuthenticationService> authCaller;
+  @Inject private ClientSyncManager syncManager;
 
   @PageShowing
   private void onPageShowing() {
@@ -171,6 +173,8 @@ public class TodoListPage extends Composite {
 
       @Override
       public void callback(Void response) {
+        // Items are kept in the browser for data sync. Remove them, so they do not stay behind for the next user.
+        syncManager.clear();
         logoutTransition.go();
       }
     }).logout();
