@@ -158,19 +158,16 @@ WildFly's `vfs:` URLs.
   future.
 - `Event.select(TypeLiteral, ...)` and `Instance.select(TypeLiteral, ...)`
   throw `UnsupportedOperationException`.
-- GWT's `-strict` option fails on one file: `jakarta.interceptor.InvocationContext`,
-  which refers to `java.lang.reflect.Method`, a type GWT cannot compile. No
-  client code uses it. Without `-strict`, GWT skips that file and compiles the
-  rest, including client persistence and validation.
 - Client persistence emulates a subset of Jakarta Persistence: several newer
   `EntityManager` operations throw `UnsupportedOperationException`.
 - GWT validation keeps `javax.validation` at the GWT boundary. Some newer
   constraints and executable validation are not supported.
 - The default build runs JVM tests only. It does not run upstream's GWT browser
   suite; the JAX-RS demo, the JPA to-do demo and the navigation checks above
-  were run by hand on WildFly 42.0.0.Final. The to-do demo covered sign-up and
-  sign-in, validation messages, adding, completing and archiving items, and
-  reloading them from the server through data sync.
+  were run by hand on WildFly 42.0.0.Final. The to-do demo, compiled with GWT's
+  `-strict` option, covered sign-up and sign-in, validation messages, adding,
+  completing and archiving items, reloading them from the server through data
+  sync, and opening each page directly by its URL.
 
 ## Artifact identity
 

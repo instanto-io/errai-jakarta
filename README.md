@@ -216,9 +216,8 @@ that uses validation also adds, at `provided` scope:
 
 The GWT module then inherits `org.hibernate.validator.HibernateValidator`. The
 [JPA to-do demo](errai-jakarta/errai-demos-jakarta/errai-jpa-demo-todo-list-jakarta)
-shows this setup together with security, client persistence and data sync.
-GWT's `-strict` option does not pass yet; see the
-[known limits](docs/UPSTREAM-5.0.0-FINAL.md#known-limits).
+shows this setup together with security, client persistence and data sync,
+and compiles with GWT's `-strict` option.
 
 The [JAX-RS CRUD demo](errai-jakarta/errai-demos-jakarta/errai-jaxrs-demo-crud-jakarta)
 is laid out this way, with `shared`, `client` and `war` modules. In a
