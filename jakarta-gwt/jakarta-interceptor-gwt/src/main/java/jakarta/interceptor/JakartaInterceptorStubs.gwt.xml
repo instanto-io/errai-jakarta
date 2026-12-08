@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE module PUBLIC "-//Google Inc.//DTD Google Web Toolkit 2.7.0//EN" "https://www.gwtproject.org/doctype/2.7.0/gwt-module.dtd">
 <module>
-  <source path=""/>
+  <source path="">
+    <!-- InvocationContext uses java.lang.reflect, which GWT cannot compile. Client code never uses it. -->
+    <exclude name="InvocationContext.java"/>
+  </source>
 </module>
