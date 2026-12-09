@@ -102,18 +102,10 @@
             </goals>
             <configuration>
               <target>
-                <replaceregexp byline="true" match="javax\." replace="jakarta.">
-                  <fileset dir="${project.build.directory}/generated-sources/upstream" includes="**/*.java"/>
-                </replaceregexp>
-                <replaceregexp byline="true" match="javax/" replace="jakarta/">
-                  <fileset dir="${project.build.directory}/generated-sources/upstream" includes="**/*.java"/>
-                </replaceregexp>
-                <replaceregexp byline="true" match="jakarta\.xml\." replace="javax.xml.">
-                  <fileset dir="${project.build.directory}/generated-sources/upstream" includes="**/*.java"/>
-                </replaceregexp>
-                <replaceregexp byline="true" match="jakarta/xml/" replace="javax/xml/">
-                  <fileset dir="${project.build.directory}/generated-sources/upstream" includes="**/*.java"/>
-                </replaceregexp>
+                <exec executable="${java.home}/bin/java" failonerror="true">
+                  <arg value="${project.basedir}/../../build-tools/JakartaSourceTranslator.java"/>
+                  <arg value="${project.build.directory}/generated-sources/upstream"/>
+                </exec>
                 <delete file="${project.build.directory}/generated-sources/upstream/org/jboss/errai/cdi/server/gwt/EmbeddedWildFlyLauncher.java"/>
               </target>
             </configuration>

@@ -82,12 +82,10 @@
             </goals>
             <configuration>
               <target>
-                <replaceregexp byline="true" match="javax\.ws\.rs\." replace="jakarta.ws.rs.">
-                  <fileset dir="${project.build.directory}/generated-sources/upstream" includes="**/*.java,**/*.gwt.xml"/>
-                </replaceregexp>
-                <replaceregexp byline="true" match="javax/ws/rs/" replace="jakarta/ws/rs/">
-                  <fileset dir="${project.build.directory}/generated-sources/upstream" includes="**/*.java,**/*.gwt.xml"/>
-                </replaceregexp>
+                <exec executable="${java.home}/bin/java" failonerror="true">
+                  <arg value="${project.basedir}/../../build-tools/JakartaSourceTranslator.java"/>
+                  <arg value="${project.build.directory}/generated-sources/upstream"/>
+                </exec>
               </target>
             </configuration>
           </execution>

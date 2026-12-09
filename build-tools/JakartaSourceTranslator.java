@@ -44,6 +44,12 @@ class JakartaSourceTranslator {
             "\\A\\uFEFF?(?:\\s+|/\\*[\\s\\S]*?\\*/|//[^\\r\\n]*(?:\\r?\\n|$)|"
                     + "<!--[\\s\\S]*?-->|<\\?xml[\\s\\S]*?\\?>)*");
 
+    /** The Apache License asks for a notice in each changed file. Update with the upstream version. */
+    static final String NOTICE_TEXT =
+            "Modified for Errai Jakarta from Errai 5.0.0.Final: Java EE package names changed to Jakarta EE.";
+
+    private static final Pattern LEADING_HASH_COMMENTS = Pattern.compile("\\A(?:#[^\\r\\n]*(?:\\r?\\n|$))*");
+
     private static String[] pair(String source, String target) {
         return new String[] { source, target };
     }
@@ -77,8 +83,33 @@ class JakartaSourceTranslator {
             translated = translated.replace(placeholder(index), EXCLUDED_PREFIXES.get(index));
         }
 
-        translated = header + translated;
-        if (!translated.equals(original)) Files.writeString(path, translated, StandardCharsets.UTF_8);
+        if (translated.equals(original.substring(header.length()))) return;
+        String notice = notice(path, original);
+        if (notice.startsWith("#")) {
+            var hashHeader = LEADING_HASH_COMMENTS.matcher(translated);
+            if (hashHeader.find() && hashHeader.end() > 0) {
+                header += translated.substring(0, hashHeader.end());
+                translated = translated.substring(hashHeader.end());
+            }
+        }
+        Files.writeString(path, header + notice + translated, StandardCharsets.UTF_8);
+    }
+
+    /** The notice for a file the translator changed, in the file's comment syntax, or "" if it has none. */
+    static String notice(Path path, String original) {
+        if (original.contains("Modified for Errai Jakarta")) return "";
+        String name = path.getFileName().toString().toLowerCase(Locale.ROOT);
+        if (name.endsWith(".java") || name.endsWith(".js") || name.endsWith(".css")) {
+            return "/* " + NOTICE_TEXT + " */\n";
+        }
+        if (name.endsWith(".xml") || name.endsWith(".xhtml") || name.endsWith(".html") || name.endsWith(".htm")) {
+            return "<!-- " + NOTICE_TEXT + " -->\n";
+        }
+        if (name.endsWith(".properties") || name.endsWith(".yaml") || name.endsWith(".yml")) {
+            return "# " + NOTICE_TEXT + "\n";
+        }
+        if (name.endsWith(".jsp")) return "<%-- " + NOTICE_TEXT + " --%>\n";
+        return "";
     }
 
     private static String placeholder(int index) {
@@ -105,15 +136,23 @@ class JakartaSourceTranslator {
                     "/* Copyright javax.enterprise contributors\r\n * All rights reserved. */\r\n"
                             + "package javax.enterprise;\r\n",
                     "/* Copyright javax.enterprise contributors\r\n * All rights reserved. */\r\n"
-                            + "package jakarta.enterprise;\r\n");
+                            + "/* " + NOTICE_TEXT + " */\n" + "package jakarta.enterprise;\r\n");
             assertTranslation(root, "Comments.java",
                     "// javax.inject attribution\n\n/* javax.inject license */\nimport javax.inject.Inject;\n",
-                    "// javax.inject attribution\n\n/* javax.inject license */\nimport jakarta.inject.Inject;\n");
+                    "// javax.inject attribution\n\n/* javax.inject license */\n"
+                            + "/* " + NOTICE_TEXT + " */\n" + "import jakarta.inject.Inject;\n");
             assertTranslation(root, "Example.gwt.xml",
                     "<?xml version=\"1.0\"?>\n<!-- javax.inject copyright -->\n"
                             + "<inherits name=\"javax.inject.Inject\"/>",
                     "<?xml version=\"1.0\"?>\n<!-- javax.inject copyright -->\n"
-                            + "<inherits name=\"jakarta.inject.Inject\"/>");
+                            + "<!-- " + NOTICE_TEXT + " -->\n" + "<inherits name=\"jakarta.inject.Inject\"/>");
+            assertTranslation(root, "Example.properties", "# Licence\nkey=javax.inject.Named\n",
+                    "# Licence\n# " + NOTICE_TEXT + "\nkey=jakarta.inject.Named\n");
+            assertTranslation(root, "Unchanged.java", "/* Licence */\npackage org.example;\n",
+                    "/* Licence */\npackage org.example;\n");
+            assertTranslation(root, "AlreadyModified.java",
+                    "/* Licence */\n/* Modified for Errai Jakarta from Errai 5.0.0.Final. */\nimport javax.inject.Inject;\n",
+                    "/* Licence */\n/* Modified for Errai Jakarta from Errai 5.0.0.Final. */\nimport jakarta.inject.Inject;\n");
             assertTranslation(root, "Jdk.java", "import javax.annotation.processing.Generated;\n",
                     "import javax.annotation.processing.Generated;\n");
 
