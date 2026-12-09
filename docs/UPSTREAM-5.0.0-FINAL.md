@@ -30,20 +30,6 @@ not build. Our sources therefore correspond to `5.0.0.Final`.
    and the build step that deletes the upstream file, so upstream's version is
    compiled instead.
 
-Result of step 1: 65 files differ, 168 are added and 593 are absent. The absent
-files are packaging only: upstream's codegen sources JAR includes a shaded copy
-of Eclipse JDT, and its JAX-RS client bundles GWT super-sources that we ship in
-separate bridge artifacts.
-
-Since that count, the JAX-RS client also leaves out upstream's own GWT
-stand-ins for `Response`, `MultivaluedMap` and `PathSegment` (both the `javax`
-and `jakarta` copies, under `org/jboss/errai/enterprise/compat`) and its
-`javax.ws.rs.Annotations` module: eight more absent files. Our GWT module
-inherits `jakarta.ws.rs.Annotations` from `jakarta.ws.rs-gwt` instead, so
-nothing used them, but they were compiled into the JAR as real
-`javax.ws.rs.core` and `jakarta.ws.rs.core` classes, which could shadow the
-real REST API on a classpath.
-
 ## What does not work in upstream 5.0.0.Final
 
 ### Server-side `@RestrictedAccess` enforcement
