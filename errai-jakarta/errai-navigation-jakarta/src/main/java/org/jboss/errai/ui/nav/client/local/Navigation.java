@@ -422,7 +422,7 @@ public class Navigation {
    * If the {@link Access} is fired successfully, load the new page.
    */
   private <C> void maybeShowPage(final Request<C> request, final boolean fireEvent) {
-    logVerbose("Nav.maybeShowPage page=" + (request.pageNode == null ? "null" : request.pageNode.name()) + " fireEvent=" + fireEvent);
+    logVerbose("Nav.maybeShowPage page=" + request.pageNode.name() + " fireEvent=" + fireEvent);
     request.pageNode.produceContent(component -> {
       logVerbose("Nav.produceContent page=" + request.pageNode.name() + " component=" + (component == null ? "null" : component.getClass().getName()));
       if (component == null) {
