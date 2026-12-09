@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 
+/* Modified for Errai Jakarta from Errai 5.0.0.Final. */
 package org.jboss.errai.jpa.client.local;
 
 import jakarta.persistence.Parameter;

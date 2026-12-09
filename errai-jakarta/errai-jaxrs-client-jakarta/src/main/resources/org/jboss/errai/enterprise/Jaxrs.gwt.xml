@@ -1,3 +1,4 @@
+<!-- Modified for Errai Jakarta from Errai 5.0.0.Final. -->
 <module>
   <inherits name="com.google.gwt.http.HTTP" />
   <inherits name="com.google.common.collect.Collect" />

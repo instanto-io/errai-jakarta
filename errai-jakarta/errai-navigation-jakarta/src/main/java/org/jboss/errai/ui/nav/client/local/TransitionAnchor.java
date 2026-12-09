@@ -14,7 +14,8 @@
  * limitations under the License.
  */
 
-/* Modified for Errai Jakarta: modified and non-left clicks and target="_blank"
+/* Modified for Errai Jakarta from Errai 5.0.0.Final:
+ * modified and non-left clicks and target="_blank"
  * keep the browser's default behaviour, and links use push-state paths when
  * push-state is enabled.
  */

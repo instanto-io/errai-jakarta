@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 
+/* Modified for Errai Jakarta from Errai 5.0.0.Final. */
 package org.jboss.errai.bus.server.io.websockets;
 
 import static io.netty.handler.codec.http.HttpHeaders.isKeepAlive;

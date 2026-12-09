@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 
+/* Modified for Errai Jakarta from Errai 5.0.0.Final. */
 package org.jboss.errai.marshalling.rebind;
 
 import static org.jboss.errai.codegen.meta.MetaClassFactory.parameterizedAs;

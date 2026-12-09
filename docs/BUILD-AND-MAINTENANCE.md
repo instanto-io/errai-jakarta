@@ -36,11 +36,20 @@ upstream's source and changes only what it has to:
    Jakarta names. JDK packages that still start with `javax` (such as
    `javax.annotation.processing`) and legal headers are left alone.
 4. **Use our versions where we have them.** A file under a module's
-   `src/main/java` or `src/main/resources` replaces the upstream file with the
-   same path. Where a replacement needs it, the module POM deletes the upstream
+   `src/main/java` or `src/main/resources`, or under
+   `errai-jakarta/patch-sources/<upstream module>`, replaces the upstream file
+   with the same path. Where a replacement needs it, the module POM deletes the upstream
    copy, and one code-generation class is patched in place. To drop an upstream
    file, add its path to the module's `exclude` key: deleting our copy of a
    file brings upstream's back.
+
+   The Apache License asks that every changed file says so. A replacement that
+   differs from upstream's file carries a notice after the licence header, such
+   as `Modified for Errai Jakarta from Errai 5.0.0.Final.`, with a short note of
+   what changed where that helps. The translator (step 3) and the
+   `ClassChangeUtil` patch add the same notice to the files they change. A
+   replacement that matches upstream's file needs none; a file of our own
+   needs none either.
 5. **Compile, test and package.** Each module is compiled, tested and packaged
    as a JAR and a sources JAR. GWT applications need both: the compiler reads
    the Java sources.
@@ -96,7 +105,10 @@ of date; the source check is the useful one.
 5. Run a clean build, the notice checks and the vulnerability audit.
 6. Build a GWT application against the result and test it on WildFly before
    releasing.
-7. Update [Differences from upstream 5.0.0.Final](UPSTREAM-5.0.0-FINAL.md).
+7. Update [Differences from upstream 5.0.0.Final](UPSTREAM-5.0.0-FINAL.md),
+   and the upstream version named in the modification notices: in our
+   replacements, and in `NOTICE_TEXT` and `NOTICE` in the translator and the
+   `ClassChangeUtil` patch.
 
 Keep all of this repository's modules on one version. Do not move upstream
 artifacts, or Jakarta APIs the server provides, to our version number.

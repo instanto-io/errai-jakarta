@@ -13,6 +13,7 @@
  *     Specification available from http://jcp.org/en/jsr/detail?id=317
  */
 
+/* Modified for Errai Jakarta: package changed from javax.persistence to jakarta.persistence. */
 // $Id: PersistenceUtil.java 17036 2009-07-08 09:09:38Z epbernard $
 
 package jakarta.persistence;

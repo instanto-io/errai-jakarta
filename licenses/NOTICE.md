@@ -23,6 +23,12 @@ third-party texts are also copied under META-INF/third-party-notices with their
 repository-relative paths. This shared collection covers the reactor; inclusion
 of a text does not mean its terms apply to every file in every module.
 
+Files changed from upstream Errai say so in a notice after their licence
+header, for example `Modified for Errai Jakarta from Errai 5.0.0.Final.` The
+build adds the same notice to the upstream files it changes. The Jakarta
+Persistence API copies in the JPA client say that their package changed from
+`javax.persistence` to `jakarta.persistence`.
+
 Notices from a module's unpacked upstream sources are copied separately under
 META-INF/upstream-notices, retaining their relative paths. Resource filtering is
 disabled so Maven does not expand or rewrite the legal texts.

@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-/* Modified for Errai Jakarta compatibility relative to Errai 4.18.0.Final.
+/* Modified for Errai Jakarta from Errai 5.0.0.Final.
  * Original authors: Max Barkley <mbarkley@redhat.com>
  */
 package org.jboss.errai.security.client.local.interceptors;

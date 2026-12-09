@@ -1,3 +1,4 @@
+<!-- Modified for Errai Jakarta from Errai 5.0.0.Final. -->
 <module>
   <inherits name="org.jboss.errai.common.ErraiCommon" />
   <inherits name="org.jboss.errai.bus.ErraiBus" />

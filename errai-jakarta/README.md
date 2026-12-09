@@ -36,7 +36,10 @@ all translation is confined to `target/`.
    drop an upstream file, list its path under the module's `exclude` key in
    `upstream.properties`; deleting a checked-in override brings upstream's
    file back.
-3. Keep an override only while upstream lacks the behaviour it provides.
+3. Keep an override only while upstream lacks the behaviour it provides. An
+   override that differs from upstream's file carries a notice after its
+   licence header, such as `Modified for Errai Jakarta from Errai 5.0.0.Final.`;
+   update the version it names.
 4. Run the reactor tests and build a consuming GWT application against the result.
 
 Optional IOC diagnostics in `AbstractContext` are enabled with

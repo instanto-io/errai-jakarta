@@ -14,6 +14,10 @@
  * limitations under the License.
  */
 
+/*
+ * Modified for Errai Jakarta from Errai 4.18.0.Final, as upstream 5.0.0.Final no
+ * longer has this class.
+ */
 package org.jboss.errai.bus.server.servlet;
 
 import static org.jboss.errai.bus.server.io.MessageFactory.createCommandMessage;

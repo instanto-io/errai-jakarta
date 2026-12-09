@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-/* Modified for failure-safe publication in Errai Jakarta. */
+/* Modified for Errai Jakarta from Errai 5.0.0.Final: failure-safe publication. */
 package org.jboss.errai.bus.server.io.buffers;
 
 import java.io.IOException;

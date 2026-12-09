@@ -14,7 +14,8 @@
  * limitations under the License.
  */
 
-/* Modified for Errai Jakarta: optional window.erraiVerbose tracing, and
+/* Modified for Errai Jakarta from Errai 5.0.0.Final:
+ * optional window.erraiVerbose tracing, and
  * push-state history tokens that are already absolute paths are kept as they are.
  */
 package org.jboss.errai.ui.nav.client.local;

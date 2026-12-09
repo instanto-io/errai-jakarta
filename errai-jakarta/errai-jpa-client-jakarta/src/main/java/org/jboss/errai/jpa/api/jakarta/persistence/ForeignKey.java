@@ -7,6 +7,8 @@
  * at http://www.eclipse.org/legal/epl-v10.html and the Eclipse Distribution License
  * is available at http://www.eclipse.org/org/documents/edl-v10.php.
  */
+
+/* Modified for Errai Jakarta: package changed from javax.persistence to jakarta.persistence. */
 package jakarta.persistence;
 
 import java.lang.annotation.Retention;

@@ -13,6 +13,7 @@
  *     Specification available from http://jcp.org/en/jsr/detail?id=317
  */
 
+/* Modified for Errai Jakarta: package changed from javax.persistence to jakarta.persistence. */
 // $Id: PostLoad.java 20957 2011-06-13 09:58:51Z stliu $
 
 package jakarta.persistence;
