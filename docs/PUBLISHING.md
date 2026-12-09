@@ -22,14 +22,20 @@ org/jboss/errai/errai-bus-jakarta/5.0.0/
 ## Release process
 
 1. Set the reactor version to a non-snapshot value, for example `5.0.0`.
-2. Commit, then tag the commit as `v5.0.0` and push the tag.
-3. `.github/workflows/release.yml` checks that the tag matches
+2. Write the release note as `docs/releases/5.0.0.md`. The workflow refuses to
+   run without it.
+3. Commit, then tag the commit as `v5.0.0` and push the tag.
+4. `.github/workflows/release.yml` checks that the tag matches
    `v${project.version}`, refuses a `-SNAPSHOT` version, builds and tests,
    verifies notices, stages the repository locally and syncs it to R2. Versioned
    files are cached for a year as immutable; `maven-metadata.xml` for five
    minutes.
-4. The workflow refuses to run if the version is already published; releases
+5. The workflow refuses to run if the version is already published; releases
    are write-once.
+6. Once the files are published, the workflow creates the GitHub release for
+   the tag, with the release note as its text.
+7. Set the reactor version to the next snapshot, for example `5.0.1-SNAPSHOT`,
+   and commit.
 
 The workflow runs in the `release` GitHub environment, which needs a reviewer's
 approval and allows only `v*` tags. Its secrets (`R2_ENDPOINT`,

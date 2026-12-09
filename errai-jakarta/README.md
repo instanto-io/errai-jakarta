@@ -32,7 +32,10 @@ all translation is confined to `target/`.
 ## Updating upstream
 
 1. Change `commit` and `sha256` in `build-tools/upstream.properties`.
-2. Build and compare the prepared sources with the checked-in overrides.
+2. Build and compare the prepared sources with the checked-in overrides. To
+   drop an upstream file, list its path under the module's `exclude` key in
+   `upstream.properties`; deleting a checked-in override brings upstream's
+   file back.
 3. Keep an override only while upstream lacks the behaviour it provides.
 4. Run the reactor tests and build a consuming GWT application against the result.
 
@@ -50,4 +53,5 @@ demos checks that the starters are complete.
 
 ## Demos
 
-Demos build with `-Pwith-demos` and are not published.
+Demos are not published. `-Pwith-demos` builds the JAX-RS CRUD demo, and
+`-Pwith-demos,with-jpa-demos` the JPA to-do demo as well.

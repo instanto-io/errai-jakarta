@@ -125,7 +125,9 @@ Our module POMs pass on, with `compile` scope, the Errai modules upstream passes
 on, and the libraries our code uses at run time or during the consumer's GWT
 compilation. Unlike upstream, these are not passed on:
 
-- Jakarta EE APIs, which the server provides;
+- Jakarta EE APIs, which the server provides, except `jakarta.ws.rs-api`
+  from `errai-jaxrs-client-jakarta`: its code generator needs the real REST
+  classes during the GWT compile;
 - the GWT SDK (`gwt-user`, `gwt-dev`), which the application chooses;
 - test libraries (upstream passes on `junit`);
 - the Dev Mode class-hiding agent (`errai-client-local-class-hider`).
@@ -136,6 +138,11 @@ full CDI API ahead of them for Errai's code generators, so they reach the GWT
 client module and not the WAR. A WAR built with `errai-server-jakarta` contains
 no Jakarta API JARs; this was checked with the JAX-RS CRUD demo on WildFly
 42.0.0.Final.
+
+`jakarta.ws.rs-gwt` holds upstream's browser versions of `Response`,
+`MultivaluedMap` and `PathSegment`, and the string constants of `MediaType`. It
+ships them as Java sources only, so they cannot hide the real REST API on a
+classpath.
 
 Netty (Errai's own WebSocket server), JGroups (bus clustering) and the Eclipse
 compiler (generating server classes at run time) are optional: add them if you
@@ -167,6 +174,14 @@ WildFly's `vfs:` URLs.
   `ClientSyncManager.clear()` when a user signs out, as the to-do demo does.
   It also cannot tell that the server's database was recreated: items the
   browser had synced before are then removed from the browser, not sent again.
+- WebSockets are untested in this build. Errai's own WebSocket server (Netty,
+  off by default) has no `Origin` check, tokens that do not expire and no idle
+  timeout. Use the default transports, long polling or server-sent events,
+  until [issue #2](https://github.com/instanto-io/errai-jakarta/issues/2) is
+  done.
+- The browser's `MediaType` has only its string constants, such as
+  `MediaType.APPLICATION_JSON`. Client code cannot use `MediaType` values such
+  as `APPLICATION_JSON_TYPE`.
 - Client persistence emulates a subset of Jakarta Persistence: several newer
   `EntityManager` operations throw `UnsupportedOperationException`.
 - GWT validation keeps `javax.validation` at the GWT boundary. Some newer

@@ -10,8 +10,9 @@ java build-tools/VerifyNotices.java
 ```
 
 The first command builds every module and runs the tests. The second checks
-the licence and notice files in the JARs it produced. Add `-Pwith-demos` to
-build the demo applications as well.
+the licence and notice files in the JARs it produced. Add
+`-Pwith-demos,with-jpa-demos` to build the two demo applications as well;
+`-Pwith-demos` alone builds only the JAX-RS CRUD demo.
 
 The build needs network access the first time, to download the upstream Errai
 sources. It keeps them in `target/upstream-cache` afterwards.
@@ -24,7 +25,10 @@ upstream's source and changes only what it has to:
 1. **Download upstream.** The build downloads upstream Errai's source archive
    for one fixed commit and checks it against a SHA-256 checksum. Both are
    recorded in [`build-tools/upstream.properties`](../build-tools/upstream.properties),
-   together with the upstream directory each of our modules comes from.
+   together with the upstream directory each of our modules comes from. A
+   `<module>.include` key there limits a module to some upstream paths, and a
+   `<module>.exclude` key leaves paths out. Both take comma-separated path
+   prefixes.
 2. **Extract each module.** The module's upstream sources are extracted to
    `target/generated-sources/upstream`. That directory is rebuilt on every
    run, so never edit it.
@@ -34,7 +38,9 @@ upstream's source and changes only what it has to:
 4. **Use our versions where we have them.** A file under a module's
    `src/main/java` or `src/main/resources` replaces the upstream file with the
    same path. Where a replacement needs it, the module POM deletes the upstream
-   copy, and one code-generation class is patched in place.
+   copy, and one code-generation class is patched in place. To drop an upstream
+   file, add its path to the module's `exclude` key: deleting our copy of a
+   file brings upstream's back.
 5. **Compile, test and package.** Each module is compiled, tested and packaged
    as a JAR and a sources JAR. GWT applications need both: the compiler reads
    the Java sources.
@@ -101,6 +107,14 @@ artifacts, or Jakarta APIs the server provides, to our version number.
 [server authorization tests](SERVER-SECURITY.md) in an embedded Weld 5.1.7.Final
 container and the message bus buffer tests. It does not run upstream's GWT
 browser tests or deploy to an application server.
+
+The data sync GWT tests run in HtmlUnit with the `gwt-tests` profile, after the
+modules are installed:
+
+```sh
+mvn -B -DskipTests install
+mvn -B -Pgwt-tests test -pl errai-jakarta/errai-jpa-datasync-jakarta
+```
 
 ## Checking dependencies for vulnerabilities
 

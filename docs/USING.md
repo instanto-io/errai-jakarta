@@ -202,4 +202,7 @@ mvn -B -ntp -DskipTests install
    JGroups or the Eclipse compiler only if you use Errai's own WebSocket server,
    bus clustering or run-time class generation; see
    [what this build passes on](UPSTREAM-5.0.0-FINAL.md#dependencies-passed-on-to-consumers).
+   WebSockets are untested in this build, so keep the bus on its default
+   transports, long polling or server-sent events
+   ([issue #2](https://github.com/instanto-io/errai-jakarta/issues/2)).
 7. Review the [known limits](UPSTREAM-5.0.0-FINAL.md#known-limits).
