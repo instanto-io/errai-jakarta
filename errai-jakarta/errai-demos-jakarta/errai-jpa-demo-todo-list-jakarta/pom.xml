@@ -191,7 +191,8 @@
           <moduleName>org.jboss.errai.demo.todo.TodoList</moduleName>
           <sourceLevel>${gwt.source.level}</sourceLevel>
           <logLevel>INFO</logLevel>
-          <!-- No -strict: client persistence and validation do not compile with it. -->
+          <!-- GWT's -strict: any compile error fails the build. -->
+          <failOnError>true</failOnError>
           <compilerArgs>
             <compilerArg>-XdisableCastChecking</compilerArg>
           </compilerArgs>
