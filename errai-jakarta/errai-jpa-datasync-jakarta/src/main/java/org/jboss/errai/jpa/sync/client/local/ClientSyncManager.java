@@ -370,13 +370,6 @@ public class ClientSyncManager {
   }
 
   /**
-   * Changes the ID of an existing entity in desiredStateEm.
-   *
-   * @param entityType The metamodel type for the entity whose ID is to be changed
-   * @param oldId The ID that the entity currently has.
-   * @param newId The ID that the entity will have when this method returns.
-   */
-  /**
    * Gives each entity this client created the ID the server chose for it. Every one of them leaves the desired
    * state before any of them takes its new ID, because one may take an ID that another is giving up. A local
    * entity that is not part of this change but holds a chosen ID (for example one left by another user, or one
@@ -443,6 +436,13 @@ public class ClientSyncManager {
     return desiredStateEm.getMetamodel().entity((Class<E>) entity.getClass());
   }
 
+  /**
+   * Changes the ID of an existing entity in desiredStateEm.
+   *
+   * @param entityType The metamodel type for the entity whose ID is to be changed
+   * @param oldId The ID that the entity currently has.
+   * @param newId The ID that the entity will have when this method returns.
+   */
   private <E> void changeId(ErraiIdentifiableType<E> entityType, Object oldId, Object newId) {
     // XXX this routine is probably better handled internally by the ErraiEntityManager
     // TODO what about related entities that refer to this one? (needs tests)

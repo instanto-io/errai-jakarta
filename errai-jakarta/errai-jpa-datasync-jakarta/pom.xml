@@ -182,4 +182,40 @@
       </plugin>
     </plugins>
   </build>
+
+  <profiles>
+    <profile>
+      <!-- The data sync GWT tests, in HtmlUnit. Install the reactor first. -->
+      <id>gwt-tests</id>
+      <build>
+        <plugins>
+          <plugin>
+            <artifactId>maven-surefire-plugin</artifactId>
+            <configuration>
+              <includes combine.self="override">
+                <include>**/ClientSyncManagerIntegrationTest.java</include>
+              </includes>
+              <additionalClasspathElements>
+                <additionalClasspathElement>${project.basedir}/src/main/java</additionalClasspathElement>
+                <additionalClasspathElement>${project.basedir}/src/test/java</additionalClasspathElement>
+                <additionalClasspathElement>${project.basedir}/src/main/resources</additionalClasspathElement>
+                <additionalClasspathElement>${project.basedir}/src/test/resources</additionalClasspathElement>
+                <additionalClasspathElement>${settings.localRepository}/org/jboss/errai/jakarta.annotation-gwt/${project.version}/jakarta.annotation-gwt-${project.version}.jar</additionalClasspathElement>
+                <additionalClasspathElement>${settings.localRepository}/org/jboss/errai/jakarta.enterprise-gwt/${project.version}/jakarta.enterprise-gwt-${project.version}.jar</additionalClasspathElement>
+                <additionalClasspathElement>${settings.localRepository}/org/jboss/errai/jakarta.inject-gwt/${project.version}/jakarta.inject-gwt-${project.version}.jar</additionalClasspathElement>
+                <additionalClasspathElement>${settings.localRepository}/org/jboss/errai/jakarta.interceptor-gwt/${project.version}/jakarta.interceptor-gwt-${project.version}.jar</additionalClasspathElement>
+                <additionalClasspathElement>${settings.localRepository}/org/jboss/errai/javax-annotation-gwt-bridge/${project.version}/javax-annotation-gwt-bridge-${project.version}.jar</additionalClasspathElement>
+                <additionalClasspathElement>${settings.localRepository}/org/jboss/errai/javax-enterprise-gwt-bridge/${project.version}/javax-enterprise-gwt-bridge-${project.version}.jar</additionalClasspathElement>
+                <additionalClasspathElement>${settings.localRepository}/org/jboss/errai/javax-inject-gwt-bridge/${project.version}/javax-inject-gwt-bridge-${project.version}.jar</additionalClasspathElement>
+              </additionalClasspathElements>
+              <systemPropertyVariables>
+                <gwt.args>-runStyle HtmlUnit -logLevel WARN -war ${project.build.directory}/gwt-test-war</gwt.args>
+                <gwt.persistentunitcachedir>${project.build.directory}/gwt-unitCache</gwt.persistentunitcachedir>
+              </systemPropertyVariables>
+            </configuration>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+  </profiles>
 </project>
