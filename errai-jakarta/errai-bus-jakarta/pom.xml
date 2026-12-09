@@ -212,7 +212,6 @@
             <configuration>
               <target>
                 <delete file="${project.build.directory}/generated-sources/upstream/org/jboss/errai/bus/server/servlet/CSRFTokenFilter.java"/>
-                <delete file="${project.build.directory}/generated-sources/upstream/org/jboss/errai/bus/server/servlet/JettyContinuationsServlet.java"/>
                 <delete file="${project.build.directory}/generated-sources/upstream/org/jboss/errai/bus/server/io/websockets/WebSocketServerHandler.java"/>
               </target>
             </configuration>
