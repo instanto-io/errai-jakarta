@@ -38,5 +38,17 @@
         </includes>
       </resource>
     </resources>
+    <plugins>
+      <plugin>
+        <!-- Sources only: compiled copies would hide the real REST API on a classpath. -->
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-jar-plugin</artifactId>
+        <configuration>
+          <excludes>
+            <exclude>**/*.class</exclude>
+          </excludes>
+        </configuration>
+      </plugin>
+    </plugins>
   </build>
 </project>

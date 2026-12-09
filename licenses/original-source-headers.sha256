@@ -10,3 +10,6 @@ dba8a633bfdb65219435d4fbd9744c1ebf9ab7c1a79a11ab6c783ed2932dd597  errai-jakarta/
 8224ef2f6219d3e3bf805148b8373a88ac23ff481bc3bf0249af884e0f044498  errai-jakarta/errai-security-client-jakarta/src/main/java/org/jboss/errai/security/client/local/nav/SecurityContextHoldingSingleton.java
 8224ef2f6219d3e3bf805148b8373a88ac23ff481bc3bf0249af884e0f044498  errai-jakarta/errai-security-server-jakarta/src/main/java/org/jboss/errai/security/server/SecurityAnnotationExtension.java
 2b747f1cb8b14290f24d7deabd95a69546f53641665b0616b8de6c096b64e5d0  errai-jakarta/errai-security-server-jakarta/src/main/java/org/jboss/errai/security/shared/api/annotation/RestrictedAccess.java
+fac6369cfda1250701ed531a41f47ed9ac1e4fc18fc4fb67e0e9a7a536be5c51  jakarta-gwt/jakarta-rs-gwt/src/main/java/jakarta/ws/rs/core/Response.java
+8e1c9b788f268e49192f60b98ce293644554572b3fa416120728e1b727434d4f  jakarta-gwt/jakarta-rs-gwt/src/main/java/jakarta/ws/rs/core/MultivaluedMap.java
+8e1c9b788f268e49192f60b98ce293644554572b3fa416120728e1b727434d4f  jakarta-gwt/jakarta-rs-gwt/src/main/java/jakarta/ws/rs/core/PathSegment.java

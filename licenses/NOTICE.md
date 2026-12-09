@@ -6,8 +6,9 @@ not relicense those files or select a different license on their behalf.
 
 - `LICENSE-CDDL-GPL-Classpath.txt` is copied unchanged from `META-INF/LICENSE.txt`
   in `javax.annotation:javax.annotation-api:1.3.2:sources`. It contains the CDDL,
-  GPL version 2 and accompanying Classpath exception. The REST compatibility
-  sources in the JAX-RS client refer to these terms in their own headers.
+  GPL version 2 and accompanying Classpath exception. The browser copies of
+  `Response`, `MultivaluedMap` and `PathSegment` in `jakarta.ws.rs-gwt` refer to
+  these terms in their own headers.
 - `LICENSE-W3C-2002.html` is the full page retrieved from
   https://www.w3.org/copyright/software-license-2002/ on 7 September 2026, the
   dated license referenced by the bundled W3C DOM sources.
