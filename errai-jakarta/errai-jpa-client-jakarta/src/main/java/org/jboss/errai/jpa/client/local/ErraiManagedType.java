@@ -296,7 +296,7 @@ public abstract class ErraiManagedType<X> implements ManagedType<X> {
 
     // FIXME this should search all managed types, or maybe all embeddables. not just entities.
     // TODO it would be better to code-generate an Attribute.asJson() method than to do this at runtime
-    if (eem.getMetamodel().getEntities().contains(attributeType)) {
+    if (eem.getMetamodel().entity(attributeType.getName(), false) != null) {
       ErraiIdentifiableType<Y> attrEntityType = eem.getMetamodel().entity(attributeType);
       return attrEntityType.toJson(eem, attrValue);
     }
@@ -308,7 +308,7 @@ public abstract class ErraiManagedType<X> implements ManagedType<X> {
     Class<Y> attributeType = attr.getJavaType();
     Y value;
     // FIXME this should search all managed types, or maybe all embeddables. not just entities.
-    if (eem.getMetamodel().getEntities().contains(attributeType)) {
+    if (eem.getMetamodel().entity(attributeType.getName(), false) != null) {
       ErraiIdentifiableType<Y> attrEntityType = eem.getMetamodel().entity(attributeType);
       value = attrEntityType.fromJson(eem, attrJsonValue);
     }
