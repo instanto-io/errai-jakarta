@@ -77,8 +77,11 @@ Upstream's `errai-jpa-datasync` server class `DataSyncServiceImpl` references
 `javax.persistence`.
 
 Our build uses `jakarta.persistence` throughout and adds the Jakarta
-Persistence API emulation the client needs (156 source files). This finding
-comes from the class files and POMs. The upstream modules were not run.
+Persistence API emulation the client needs. It leaves out upstream's GWT copy
+of the JPA 2.0 `javax.persistence` API, which nothing uses any more and which
+was compiled into the JAR as real `javax.persistence` classes that could hide
+the real API on a classpath. This finding comes from the class files and POMs.
+The upstream modules were not run.
 
 ### Remaining `javax` names in generated code
 
