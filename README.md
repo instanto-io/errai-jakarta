@@ -1,7 +1,7 @@
 # Errai Jakarta
 
-Errai brought up to date: Jakarta EE 10, Hibernate ORM 7 and Hibernate
-Validator 9, GWT 2.13.1 and JDK 21, with demos tested on WildFly 42.
+Errai brought up to date: Jakarta EE 10, GWT 2.13.1 and JDK 21, with demos
+tested on WildFly 42 and its Hibernate ORM 7 and Hibernate Validator 9.
 
 Errai is a framework for Java web applications written for the browser with
 GWT: dependency injection, HTML templates, data binding, page navigation,
