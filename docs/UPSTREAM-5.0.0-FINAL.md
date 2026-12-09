@@ -114,6 +114,12 @@ upstream behaviour:
   `#/path` address is opened at that path. Checked in a browser on WildFly
   42.0.0.Final with a two-page test application, in hash and push-state modes.
 - Additional GWT validation compatibility types.
+- Data sync applies the new IDs the server gives to entities created in the
+  browser all at once, and first moves any other local entity that already
+  holds one of those IDs to a new local ID. Upstream applies them one at a time
+  and fails with `EntityExistsException` when an ID is taken: for example by
+  items another user left in the browser, or when two new entities swap IDs.
+  Two new GWT tests cover this; upstream's code fails both.
 
 ## Dependencies passed on to consumers
 
@@ -158,6 +164,11 @@ WildFly's `vfs:` URLs.
   future.
 - `Event.select(TypeLiteral, ...)` and `Instance.select(TypeLiteral, ...)`
   throw `UnsupportedOperationException`.
+- Data sync only covers the entities its query selects. It does not remove
+  entities other users left in the browser; an application should call
+  `ClientSyncManager.clear()` when a user signs out, as the to-do demo does.
+  It also cannot tell that the server's database was recreated: items the
+  browser had synced before are then removed from the browser, not sent again.
 - Client persistence emulates a subset of Jakarta Persistence: several newer
   `EntityManager` operations throw `UnsupportedOperationException`.
 - GWT validation keeps `javax.validation` at the GWT boundary. Some newer
@@ -167,7 +178,8 @@ WildFly's `vfs:` URLs.
   were run by hand on WildFly 42.0.0.Final. The to-do demo, compiled with GWT's
   `-strict` option, covered sign-up and sign-in, validation messages, adding,
   completing and archiving items, reloading them from the server through data
-  sync, and opening each page directly by its URL.
+  sync, opening each page directly by its URL, and signing out, which clears
+  the browser's copy of the items.
 
 ## Artifact identity
 

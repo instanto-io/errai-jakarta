@@ -46,6 +46,17 @@ upstream's source and changes only what it has to:
 our versions change and why. [Maintaining the Jakarta sources](../errai-jakarta/README.md)
 covers working on a module.
 
+## Where things are
+
+- `errai-jakarta/`: our Errai modules, their source overrides, the BOM, the
+  starters and the optional demos.
+- `jakarta-gwt/`: the Jakarta API copies and `javax` bridges the GWT compiler
+  needs.
+- `build-tools/`: the Java tools that prepare, translate and check the sources.
+- `.github/workflows/`: `build.yml` checks every push and pull request,
+  `release.yml` publishes a release from a version tag, and
+  `dependency-audit.yml` runs the dependency scans.
+
 ## The build tools
 
 The tools in `build-tools/` are single Java files. Maven runs most of them for
