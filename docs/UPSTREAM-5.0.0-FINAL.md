@@ -168,6 +168,16 @@ WildFly's `vfs:` URLs.
   `EntityManager` operations throw `UnsupportedOperationException`.
 - GWT validation keeps `javax.validation` at the GWT boundary. Some newer
   constraints and executable validation are not supported.
+- The server does not repeat client-side validation. The browser checks
+  `javax.validation` constraints, which the server's `jakarta.validation`
+  ignores.
+- Client persistence runs named queries with its own small query engine. It
+  applies only the `WHERE` and `ORDER BY` clauses, to stored entities of the
+  query's result type, and ignores the `FROM` clause. A query with a join,
+  more than one range variable, or a selection other than its `FROM` entity
+  compiles, but gives a different answer in the browser than on the server.
+  [Using Errai Jakarta](USING.md#getting-started) lists what the engine
+  supports.
 - The default build runs JVM tests only. It does not run upstream's GWT browser
   suite; the JAX-RS demo, the JPA to-do demo and the navigation checks above
   were run by hand on WildFly 42.0.0.Final. The to-do demo, compiled with GWT's

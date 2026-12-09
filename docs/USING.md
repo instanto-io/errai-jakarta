@@ -135,6 +135,39 @@ The GWT module then inherits `org.hibernate.validator.HibernateValidator`. The
 shows this setup together with security, client persistence and data sync,
 and compiles with GWT's `-strict` option.
 
+Client-side validation checks the `javax.validation` constraints on shared
+classes in the browser only. The server's Bean Validation, Hibernate
+Validator 9 on WildFly 42, reads only `jakarta.validation` constraints and
+ignores them. So the server does not repeat the browser's checks, and a caller
+that bypasses the browser, for example by calling a REST endpoint directly, is
+not validated. If the server must enforce the same rules, it has to check
+them itself.
+
+Client persistence runs named queries in the browser with a small query engine
+that GWT generates when it compiles. For each query, the engine reads every
+stored entity of the query's result type, keeps the ones that match the
+`WHERE` clause, and sorts them by `ORDER BY`. In those clauses it supports:
+
+- comparisons, `AND`, `OR`, `NOT`, `BETWEEN`, `IN`, `LIKE` and
+  `IS [NOT] NULL`;
+- named parameters such as `:userId`;
+- the entity's own basic attributes, and its single-valued relations compared
+  as a whole;
+- the functions `trim`, `lower`, `upper`, `concat`, `substring`, `length` and
+  `locate`.
+
+Anything else in those clauses, such as positional parameters, embedded or
+collection attributes, or other functions, stops the GWT compile with an
+error that names the query.
+
+The engine ignores the `FROM` clause and what the query selects. A query that
+joins entities, declares more than one range variable, or selects something
+other than its `FROM` entity still compiles, but gives a different answer in
+the browser than on the server. The to-do demo's sharing queries are like
+this, and only the server runs them. Keep such queries out of code that runs
+in the browser. Data sync runs its query on both sides, so a data sync query
+must stay within this subset too.
+
 The [JAX-RS CRUD demo](../errai-jakarta/errai-demos-jakarta/errai-jaxrs-demo-crud-jakarta)
 is laid out this way, with `shared`, `client` and `war` modules. In a
 single-module application, as in upstream's demos, add `errai-server-jakarta`
