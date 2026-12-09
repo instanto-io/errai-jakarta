@@ -26,7 +26,7 @@ import org.junit.Test;
 
 /**
  * Unit tests for {@link SyncableDataSet}.
- *
+ * 
  * @author Christian Sadilek <csadilek@redhat.com>
  */
 public class SyncableDataSetTest {

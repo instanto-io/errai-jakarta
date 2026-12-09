@@ -21,6 +21,6 @@
     <inherits name="org.jboss.errai.ioc.Container"/>
     <inherits name="org.jboss.errai.validation.Validation"/>
     <inherits name="org.jboss.errai.databinding.DataBinding"/>
-
+    
     <inherits name="org.hibernate.validator.HibernateValidator"/>
 </module>

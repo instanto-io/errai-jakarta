@@ -70,7 +70,7 @@ public class DynamicValidatorKey {
 
     typeAliases.put(List.class.getName(), Collection.class.getName());
     typeAliases.put(Set.class.getName(), Collection.class.getName());
-
+    
     typeAliases.put(Integer.class.getName(), Number.class.getName());
     typeAliases.put(Long.class.getName(), Number.class.getName());
     typeAliases.put(Double.class.getName(), Number.class.getName());

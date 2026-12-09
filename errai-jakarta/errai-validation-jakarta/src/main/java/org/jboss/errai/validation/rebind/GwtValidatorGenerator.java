@@ -96,11 +96,11 @@ class GwtValidatorGenerator {
     final Set<MetaClass> allConstraintAnnotations = new HashSet<>();
     allConstraintAnnotations.addAll(GLOBAL_CONSTRAINTS);
     allConstraintAnnotations.addAll(constraintAnnotations);
-
+    
     final SetMultimap<MetaClass, Annotation> constraintAnnotationsByBeans = getConstraintAnnotationsByBeans(allConstraintAnnotations, context);
     final Set<Class<?>> beans = extractValidatableBeans(constraintAnnotationsByBeans.keySet(), context);
     final Set<Class<?>> groups = extractValidationGroups(constraintAnnotationsByBeans.values());
-
+    
     final Set<Class<?>> filteredBeans = new HashSet<>();
     final SimplePackageFilter filter = new SimplePackageFilter(PropertiesUtil.getPropertyValues(DENYLIST_PROPERTY, " "));
     for (final Class<?> bean : beans) {
@@ -161,11 +161,11 @@ class GwtValidatorGenerator {
 
   private Set<Class<?>> extractValidatableBeans(final Set<MetaClass> beans, final GeneratorContext context) {
     final Set<Class<?>> allBeans = new HashSet<>();
-
+    
     for (final MetaClass bean : beans) {
       allBeans.add(bean.asClass());
     }
-
+    
     for (final MetaField field : ClassScanner.getFieldsAnnotatedWith(Valid.class, null, context)) {
       allBeans.add(field.getDeclaringClass().asClass());
       allBeans.add(field.getType().asClass());
@@ -174,7 +174,7 @@ class GwtValidatorGenerator {
       allBeans.add(method.getDeclaringClass().asClass());
       allBeans.add(method.getReturnType().asClass());
     }
-
+    
     return allBeans;
   }
 

@@ -29,5 +29,5 @@ public class DenylistedWithConstraint {
 
   @NotNull
   private Object o = new Object();
-
+  
 }

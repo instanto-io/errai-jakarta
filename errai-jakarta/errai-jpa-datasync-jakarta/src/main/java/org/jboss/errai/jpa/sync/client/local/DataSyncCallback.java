@@ -20,10 +20,10 @@ import org.jboss.errai.jpa.sync.client.shared.SyncResponses;
 
 /**
  * A callback used by {@link ClientSyncWorker}.
- *
+ * 
  * @author Jonathan Fuerth <jfuerth@redhat.com>
  * @author Christian Sadilek <csadilek@redhat.com>
- *
+ * 
  * @param <E>
  *          The entity type the worker's named query returns.
  */
@@ -31,7 +31,7 @@ public interface DataSyncCallback<E> {
 
   /**
    * Invoked when a synchronization operation has completed.
-   *
+   * 
    * @param responses
    *          result of the sync operation, never null.
    */

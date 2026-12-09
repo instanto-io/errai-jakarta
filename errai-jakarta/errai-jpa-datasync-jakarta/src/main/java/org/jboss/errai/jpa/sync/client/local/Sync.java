@@ -37,14 +37,14 @@ import org.jboss.errai.jpa.sync.client.shared.SyncResponses;
  * resolution policy.
  * <p>
  * Example usage:
- *
+ * 
  * <pre>
  * public class ExampleBean {
- *
+ * 
  *   private long id;
  *   private String name;
  *   private SyncResponses<SimpleEntity> responses;
- *
+ *   
  *   {@code @Sync}(query = "simpleEntitiesByIdAndString",
  *       params = { {@code @SyncParam}(name = "id", val = "{id}"),
  *                  {@code @SyncParam}(name = "string", val = "{name}"),
@@ -54,7 +54,7 @@ import org.jboss.errai.jpa.sync.client.shared.SyncResponses;
  *   }
  * }
  * </pre>
- *
+ * 
  * @author Jonathan Fuerth <jfuerth@redhat.com>
  * @author Christian Sadilek <csadilek@redhat.com>
  */

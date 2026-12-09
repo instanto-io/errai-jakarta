@@ -10,12 +10,12 @@ import com.google.gwt.regexp.shared.RegExp;
 public class DynamicValidatorUtil {
 
   private DynamicValidatorUtil() {};
-
+  
   private static final RegExp messageParamsExp = RegExp.compile("{([A-Za-z]+)}");
-
+  
   /**
    * Interpolates a constraint violation message.
-   *
+   * 
    * @param parameters
    *          A map of values for all properties for the {@link Constraint} associated with this validator.
    * @param template
@@ -26,17 +26,17 @@ public class DynamicValidatorUtil {
     if (template == null) {
       return "";
     }
-
+    
     MatchResult result;
     String message = template;
-
+    
     while ((result = messageParamsExp.exec(message)) != null) {
       final String name = result.getGroup(1);
       final Object value = parameters.get(name);
       final String strValue = (value!= null) ? value.toString() : "";
       message = message.replaceAll("{" + name + "}", strValue);
     }
-
+    
     return message;
   }
 }

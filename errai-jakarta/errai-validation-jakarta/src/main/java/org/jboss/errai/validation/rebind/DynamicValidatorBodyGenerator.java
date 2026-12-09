@@ -90,7 +90,7 @@ public class DynamicValidatorBodyGenerator extends AbstractBodyGenerator {
 
     bodyBlockBuilder.privateField("messageResolver", ValidationMessageResolver.class)
       .initializesWith(Stmt.invokeStatic(GWT.class, "create", Stmt.loadLiteral(ProviderValidationMessageResolver.class))).finish();
-
+    
     validators
       .stream()
       .map(validator -> addDynamicValidator(bodyBlockBuilder, validator))
@@ -128,7 +128,7 @@ public class DynamicValidatorBodyGenerator extends AbstractBodyGenerator {
       .append(if_(Bool.expr(loadVariable("this").invoke("isValid", loadVariable("value"), castTo(ConstraintValidatorContext.class, loadLiteral(null)))))
                 .append(invokeStatic(Collections.class, "emptySet").returnValue())
               .finish().else_()
-                .append(Stmt.declareVariable("paramMessage", String.class, castTo(String.class,
+                .append(Stmt.declareVariable("paramMessage", String.class, castTo(String.class, 
                         loadVariable("parameters").invoke("get", Stmt.loadLiteral("message")))))
                 .append(Stmt.loadVariable("paramMessage").assignValue(
                         new TernaryStatement(Bool.isNotNull(Stmt.loadVariable("paramMessage")),
@@ -136,7 +136,7 @@ public class DynamicValidatorBodyGenerator extends AbstractBodyGenerator {
                                 .invoke("replaceAll", Stmt.loadLiteral("{"), Stmt.loadLiteral(""))
                                 .invoke("replaceAll", Stmt.loadLiteral("}"), Stmt.loadLiteral(""))
                                 ,Stmt.loadLiteral(""))))
-                .append(Stmt.declareFinalVariable("message", String.class,
+                .append(Stmt.declareFinalVariable("message", String.class, 
                         Stmt.loadVariable("messageResolver").invoke("get", Refs.get("paramMessage"))))
                 .append(invokeStatic(Collections.class, "singleton", createConstraintViolation()).returnValue())
               .finish())

@@ -11,3 +11,4 @@
       Linda DeMichiel -Java Persistence 2.0 - Proposed Final Draft, Version 2.0 (August 31, 2009)
       Specification available from http://jcp.org/en/jsr/detail?id=317
       Oracle Committers - EclipseLink specific implementations and OSGi support
+

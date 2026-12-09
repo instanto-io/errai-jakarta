@@ -39,7 +39,7 @@ public class DependentScopedSyncBean {
     this.responses = responses;
     callbackCount++;
   }
-
+  
   @PostConstruct
   private void init() {
     id = 1;

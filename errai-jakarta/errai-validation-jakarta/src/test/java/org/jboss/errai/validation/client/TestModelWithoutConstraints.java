@@ -25,7 +25,7 @@ public class TestModelWithoutConstraints {
 
   @Valid
   private TestModel model;
-
+  
   public TestModelWithoutConstraints(TestModel model) {
     this.model = model;
   }
@@ -37,5 +37,5 @@ public class TestModelWithoutConstraints {
   public void setModel(TestModel model) {
     this.model = model;
   }
-
+  
 }

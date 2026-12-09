@@ -57,7 +57,7 @@ public class WebStorageBackend implements StorageBackend {
 
   private final ErraiEntityManager em;
   private final String namespace;
-
+  
   private final Logger logger;
 
   /**

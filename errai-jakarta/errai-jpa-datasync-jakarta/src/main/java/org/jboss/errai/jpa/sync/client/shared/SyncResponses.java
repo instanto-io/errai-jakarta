@@ -20,10 +20,10 @@ import java.util.List;
 
 /**
  * Provides information about a completed sync operation.
- *
+ * 
  * @author Jonathan Fuerth <jfuerth@redhat.com>
  * @author Christian Sadilek <csadilek@redhat.com>
- *
+ * 
  * @param <E>
  *          The entity type of the sync operation.
  */

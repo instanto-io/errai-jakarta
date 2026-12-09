@@ -25,7 +25,7 @@ import org.jboss.errai.ioc.client.api.IOCProvider;
 
 /**
  * {@link IOCProvider} to make {@link Validator} instances injectable.
- *
+ * 
  * @author Christian Sadilek <csadilek@redhat.com>
  */
 @IOCProvider
@@ -37,3 +37,5 @@ public class ValidatorProvider implements Provider<Validator> {
     return Validation.buildDefaultValidatorFactory().getValidator();
   }
 }
+
+

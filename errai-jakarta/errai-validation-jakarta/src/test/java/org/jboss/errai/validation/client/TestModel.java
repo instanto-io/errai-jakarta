@@ -30,7 +30,7 @@ import org.junit.Ignore;
 
 /**
  * Simple bindable model for testing purposes.
- *
+ * 
  * @author Christian Sadilek <csadilek@redhat.com>
  * @author Johannes Barop <jb@barop.de>
  */
@@ -58,7 +58,7 @@ public class TestModel {
   @NotNull
   @Valid
   private HashSet<TestModel> set = new HashSet<TestModel>();
-
+  
   // Serves as a regression test for ERRAI-763
   private HashSet<TestModel> nullList;
 
@@ -104,7 +104,7 @@ public class TestModel {
   public void addToList(TestModel l) {
     this.list.add(l);
   }
-
+  
   public HashSet<TestModel> getSet() {
     return set;
   }
@@ -112,11 +112,11 @@ public class TestModel {
   public void setSet(HashSet<TestModel> set) {
     this.set = set;
   }
-
+  
   public void addToSet(TestModel l) {
     this.set.add(l);
   }
-
+  
   public HashSet<TestModel> getNullList() {
     return nullList;
   }
