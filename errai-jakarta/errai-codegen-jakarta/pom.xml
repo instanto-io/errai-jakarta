@@ -36,12 +36,6 @@
       <version>${project.version}</version>
     </dependency>
     <dependency>
-      <groupId>org.jboss.errai</groupId>
-      <artifactId>errai-codegen</artifactId>
-      <version>4.18.0.Final</version>
-      <scope>provided</scope>
-    </dependency>
-    <dependency>
       <groupId>jakarta.enterprise</groupId>
       <artifactId>jakarta.enterprise.cdi-api</artifactId>
       <version>3.0.0</version>
@@ -111,12 +105,6 @@
       <groupId>org.gwtproject</groupId>
       <artifactId>gwt-dev</artifactId>
       <version>${gwt.version}</version>
-      <scope>provided</scope>
-    </dependency>
-    <dependency>
-      <groupId>org.jboss.errai</groupId>
-      <artifactId>errai-javaee-all</artifactId>
-      <version>4.18.0.Final</version>
       <scope>provided</scope>
     </dependency>
     <dependency>

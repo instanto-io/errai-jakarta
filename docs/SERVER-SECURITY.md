@@ -52,9 +52,7 @@ From the repository root:
 mvn -B -ntp -pl errai-jakarta/errai-security-server-jakarta -am test
 ```
 
-Weld is a test-only dependency. Its Jakarta API is explicitly selected to avoid
-the old javax-era Weld API brought in through the upstream provided dependencies.
-It is not bundled into the server library.
+Weld is a test-only dependency. It is not bundled into the server library.
 
 These are container authorization tests, not a complete application security
 audit. They do not cover transport authentication, a live WildFly/EJB deployment,

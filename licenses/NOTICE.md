@@ -1,8 +1,6 @@
 # Third-party license texts
 
-The root LICENSE is retained from the upstream Errai 4.18.0.Final tag.
-The original notices beside source files remain authoritative. These copies do
-not relicense those files or select a different license on their behalf.
+The root LICENSE is upstream Errai's, unchanged.
 
 - `LICENSE-CDDL-GPL-Classpath.txt` is copied unchanged from `META-INF/LICENSE.txt`
   in `javax.annotation:javax.annotation-api:1.3.2:sources`. It contains the CDDL,

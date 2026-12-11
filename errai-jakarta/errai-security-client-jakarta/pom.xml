@@ -70,12 +70,6 @@
     </dependency>
     <dependency>
       <groupId>org.jboss.errai</groupId>
-      <artifactId>errai-security-client</artifactId>
-      <version>4.18.0.Final</version>
-      <scope>provided</scope>
-    </dependency>
-    <dependency>
-      <groupId>org.jboss.errai</groupId>
       <artifactId>errai-security-shared-jakarta</artifactId>
       <version>5.0.0</version>
     </dependency>

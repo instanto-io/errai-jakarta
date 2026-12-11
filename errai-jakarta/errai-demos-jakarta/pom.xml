@@ -17,7 +17,6 @@
   <packaging>pom</packaging>
 
   <properties>
-    <errai.demo.base.version>4.18.0.Final</errai.demo.base.version>
     <jakarta.translator.path>${project.basedir}/../../build-tools/JakartaSourceTranslator.java</jakarta.translator.path>
   </properties>
 

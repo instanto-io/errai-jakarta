@@ -44,7 +44,7 @@ class JakartaSourceTranslator {
             "\\A\\uFEFF?(?:\\s+|/\\*[\\s\\S]*?\\*/|//[^\\r\\n]*(?:\\r?\\n|$)|"
                     + "<!--[\\s\\S]*?-->|<\\?xml[\\s\\S]*?\\?>)*");
 
-    /** The Apache License asks for a notice in each changed file. Update with the upstream version. */
+    /** Marks a file the build changed. Update the version on an upstream update. */
     static final String NOTICE_TEXT =
             "Modified for Errai Jakarta from Errai 5.0.0.Final: Java EE package names changed to Jakarta EE.";
 

@@ -23,12 +23,6 @@
     <!-- Consumers get what this module needs at run time and during GWT compilation;
          see docs/UPSTREAM-5.0.0-FINAL.md. -->
     <dependency>
-      <groupId>org.jboss.errai</groupId>
-      <artifactId>errai-config</artifactId>
-      <version>4.18.0.Final</version>
-      <scope>provided</scope>
-    </dependency>
-    <dependency>
       <groupId>jakarta.enterprise</groupId>
       <artifactId>jakarta.enterprise.cdi-api</artifactId>
       <version>3.0.0</version>

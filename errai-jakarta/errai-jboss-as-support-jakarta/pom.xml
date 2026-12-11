@@ -28,7 +28,7 @@
     <dependency>
       <groupId>org.jboss.errai.reflections</groupId>
       <artifactId>reflections</artifactId>
-      <version>4.18.0.Final</version>
+      <version>5.0.0.Final</version>
     </dependency>
     <dependency>
       <groupId>org.jboss</groupId>

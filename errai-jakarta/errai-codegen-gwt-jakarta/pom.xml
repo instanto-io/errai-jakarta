@@ -23,12 +23,6 @@
   <dependencies>
     <dependency>
       <groupId>org.jboss.errai</groupId>
-      <artifactId>errai-codegen-gwt</artifactId>
-      <version>4.18.0.Final</version>
-      <scope>provided</scope>
-    </dependency>
-    <dependency>
-      <groupId>org.jboss.errai</groupId>
       <artifactId>errai-common-jakarta</artifactId>
       <version>5.0.0</version>
     </dependency>

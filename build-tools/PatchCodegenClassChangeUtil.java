@@ -23,7 +23,7 @@ class PatchCodegenClassChangeUtil {
 
             """;
 
-    /** The Apache License asks for a notice in each changed file. Update with the upstream version. */
+    /** Marks a file the build changed. Update the version on an upstream update. */
     static final String NOTICE = "/* Modified for Errai Jakarta from Errai 5.0.0.Final: generated classes load"
             + " through the\n * deployment class loader first. */\n";
 

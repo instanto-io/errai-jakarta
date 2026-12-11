@@ -38,18 +38,16 @@ upstream's source and changes only what it has to:
 4. **Use our versions where we have them.** A file under a module's
    `src/main/java` or `src/main/resources`, or under
    `errai-jakarta/patch-sources/<upstream module>`, replaces the upstream file
-   with the same path. Where a replacement needs it, the module POM deletes the upstream
-   copy, and one code-generation class is patched in place. To drop an upstream
-   file, add its path to the module's `exclude` key: deleting our copy of a
-   file brings upstream's back.
+   with the same path. Where a replacement needs it, the module POM deletes
+   the upstream copy, and one code-generation class is patched in place. To
+   drop an upstream file, add its path to the module's `exclude` key: deleting
+   our copy of a file brings upstream's back.
 
-   The Apache License asks that every changed file says so. A replacement that
-   differs from upstream's file carries a notice after the licence header, such
-   as `Modified for Errai Jakarta from Errai 5.0.0.Final.`, with a short note of
-   what changed where that helps. The translator (step 3) and the
-   `ClassChangeUtil` patch add the same notice to the files they change. A
-   replacement that matches upstream's file needs none; a file of our own
-   needs none either.
+   A replacement that differs from upstream's file carries a notice after the
+   licence header, such as `Modified for Errai Jakarta from Errai
+   5.0.0.Final.`, with a short note of what changed where that helps. The
+   translator (step 3) and the `ClassChangeUtil` patch add the same notice to
+   the files they change.
 5. **Compile, test and package.** Each module is compiled, tested and packaged
    as a JAR and a sources JAR. GWT applications need both: the compiler reads
    the Java sources.
